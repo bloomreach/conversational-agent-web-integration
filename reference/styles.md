@@ -559,6 +559,11 @@ only while open), named after the edge of the wrapper that faces `#...-page-cont
 the panel is on the right, `-side-right` when it is on the left. Order of `#...-widget-wrapper`
 vs `#...-page-content` under the host depends on `desktopTemplateOptions.chatContainerPosition`.
 
+With [`desktopTemplateOptions.useMargin`](../guides/05-side-panel.md#with-usemargin) the host carries
+`.cocoaas-desktop-ai-mode-margin-layout` and has no `#...-page-content`: the page's content stays in
+`document.body`, and `#...-widget-wrapper` is `position: fixed`. The panel's current width is then in the
+CSS variable `--cocoaas-desktop-ai-mode-panel-width` on `<html>` (`0px` while the panel is closed).
+
 The resize handle and separator border live on the widget side rather than inside
 `#...-widget-mount` itself, since that div is filled entirely by the widget's own markup (via
 `render()`) and would paint over anything placed inside it. `#...-widget-mount` additionally sets

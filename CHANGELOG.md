@@ -3,6 +3,12 @@
 What changed in the documented contract (configuration, runtime API, hooks and events, styles) with each widget
 release published here. The version headings are the widget release tags.
 
+## v2.42.29 — 2026-12-01
+
+- **Breaking:** the `external_agent_respond` analytics event no longer carries `message` or `response_json`, since a customer-service agent's reply can hold the shopper's personal data. The [`externalAgentRespond`](reference/hooks.md#externalagentrespond) hook still receives both.
+- Side panel: new [`desktopTemplateOptions.useMargin`](guides/05-side-panel.md#with-usemargin). Set to `true`, the panel is fixed to its edge of the viewport and `<html>` gets a margin as wide as the panel while it is open, so the page's content is not moved and `window` keeps scrolling. The panel's width is published in the CSS variable `--cocoaas-desktop-ai-mode-panel-width`.
+- Side panel: the page keeps its scroll position when the panel is set up after the shopper has scrolled, and in browsers with `moveBefore` the page's iframes are no longer reloaded by it.
+
 ## v2.42.26 — 2026-11-19
 
 - [`ui.assistantBackgroundColor`](reference/widget-config.md#colors) now colours the assistant's text messages. A configuration that already sets it shows that colour from this release; the default, `'transparent'`, keeps today's look.

@@ -217,14 +217,14 @@ Sub-event fired once per suggested button alongside `clarity_respond`.
 | `chat_config` | `object` | `externalAgentRespond` |
 | `agent_type` | `'customer service'` | `externalAgentRespond` |
 | `agent_name` | `string` | `externalAgentRespond` |
-| `message?` | `string` | `externalAgentRespond` |
 | `error_message?` | `string` | `externalAgentRespond` |
-| `response_json` | `string` — JSON-encoded attachments array | `externalAgentRespond` |
 | `response_source` | `'ai_agent'` (the provider's bot) \| `'live_agent'` (a human agent) | `externalAgentRespond` |
 | `external_conversation_id?` | `string` | `externalAgentRespond` |
 | `latency?` | `number` — ms, only when the reply answered a request the widget timed | `externalAgentRespond` |
 | `received_at?` | `string` — ISO, when the backend received an asynchronously-delivered reply | `externalAgentRespond` |
 | `delay_ms?` | `number` — ms between `received_at` and the reply being shown | `externalAgentRespond` |
+
+The agent's text and attachments (`message`, `response_json`) reach the [`externalAgentRespond`](./hooks.md#externalagentrespond) hook but are not tracked, since they can hold the shopper's personal data.
 
 A reply delivered by helpdesk webhook (e.g. Zendesk Sunshine Conversations) belongs to no request, so
 it carries `received_at`/`delay_ms` instead of `latency`. `delay_ms` is measured against the client

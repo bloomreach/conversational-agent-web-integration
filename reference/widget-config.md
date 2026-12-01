@@ -264,7 +264,7 @@ All colors accept any valid CSS color value.
 | `template` | `'base'` | Widget layout template. Valid values: `'base'`, `'mobile_pdp'`. `'mobile_pdp'` falls back to `'base'` on desktop. |
 | `templateOptions` | — | Additional options for the `mobile_pdp` template. See below. |
 | `clearPageText` | — | Title of the home screen (see `initialMessage.showPlaceholderStringsHome`). Defaults to the translated text. **Formerly nested under `templateOptions`** — a config still setting it there keeps working (falls back automatically), but new configs should set it at this top level. |
-| `desktopTemplate` | — | Set to `'ai_mode'` to mount the widget as a fixed-width side panel that pushes the page's content over, instead of floating `position: fixed`. Set it at `ui.desktopTemplate` or `ui.desktop.desktopTemplate`. See [Desktop AI-Mode Side Panel](#desktop-ai-mode-side-panel) below. |
+| `desktopTemplate` | — | Set to `'ai_mode'` to mount the widget as a resizable side panel that pushes the page's content over, instead of floating over it. Set it at `ui.desktopTemplate` or `ui.desktop.desktopTemplate`. See [Desktop AI-Mode Side Panel](#desktop-ai-mode-side-panel) below. |
 | `desktopTemplateOptions` | — | Options for `desktopTemplate: 'ai_mode'`. See [Desktop AI-Mode Side Panel](#desktop-ai-mode-side-panel) below. |
 
 #### `templateOptions` (`mobile_pdp`)
@@ -291,7 +291,8 @@ All colors accept any valid CSS color value.
 Set `desktopTemplate: 'ai_mode'` to mount the widget as a resizable side-panel column instead of a
 floating bubble. The module wraps the page's existing `document.body` content in a flex sibling next
 to the widget's own mount container, so the page is pushed over rather than covered. This is fully
-self-injecting — no markup changes are required on the host page.
+self-injecting — no markup changes are required on the host page. With `desktopTemplateOptions.useMargin`
+the page's content stays where it is and `<html>` gets a margin as wide as the panel instead.
 
 For the end-to-end integration (weblayer settings plus the host-page work), see the
 [Desktop AI Mode setup guide](../guides/05-side-panel.md).
@@ -314,6 +315,7 @@ desktopTemplateOptions?: {
   width?: string      // default: '470px'
   minWidth?: string   // default: '360px'
   maxWidth?: string   // default: '80vw'
+  useMargin?: boolean // default: false
 }
 ```
 
@@ -323,6 +325,7 @@ desktopTemplateOptions?: {
 | `width` | `'470px'` | Panel width while open. Accepts any CSS width value. |
 | `minWidth` | `'360px'` | Minimum width, also the lower clamp while drag-resizing. |
 | `maxWidth` | `'80vw'` | Maximum width, also the upper clamp while drag-resizing. `vw`, not `%` — the panel's containing block shrink-wraps around the panel itself, so a `%` value would resolve against a circular basis. |
+| `useMargin` | `false` | `true`: the panel is `position: fixed` on its edge and, while it is open, `<html>` gets a margin as wide as the panel; the page's content is not moved and `window` keeps scrolling. See [With `useMargin`](../guides/05-side-panel.md#with-usemargin). |
 
 ### Product List Display
 
