@@ -264,7 +264,7 @@ All colors accept any valid CSS color value.
 | `template` | `'base'` | Widget layout template. Valid values: `'base'`, `'mobile_pdp'`. `'mobile_pdp'` falls back to `'base'` on desktop. |
 | `templateOptions` | — | Additional options for the `mobile_pdp` template. See below. |
 | `clearPageText` | — | Title of the home screen (see `initialMessage.showPlaceholderStringsHome`). Defaults to the translated text. **Formerly nested under `templateOptions`** — a config still setting it there keeps working (falls back automatically), but new configs should set it at this top level. |
-| `desktopTemplate` | — | Set to `'ai_mode'` to mount the widget as a fixed-width side panel that pushes the page's content over, instead of floating `position: fixed`. Set it at `ui.desktopTemplate` or `ui.desktop.desktopTemplate`. See [Desktop AI-Mode Side Panel](#desktop-ai-mode-side-panel) below. |
+| `desktopTemplate` | — | Set to `'ai_mode'` to mount the widget as a resizable side panel that pushes the page's content over, instead of floating over it. Set it at `ui.desktopTemplate` or `ui.desktop.desktopTemplate`. See [Desktop AI-Mode Side Panel](#desktop-ai-mode-side-panel) below. |
 | `desktopTemplateOptions` | — | Options for `desktopTemplate: 'ai_mode'`. See [Desktop AI-Mode Side Panel](#desktop-ai-mode-side-panel) below. |
 
 #### `templateOptions` (`mobile_pdp`)
@@ -291,7 +291,8 @@ All colors accept any valid CSS color value.
 Set `desktopTemplate: 'ai_mode'` to mount the widget as a resizable side-panel column instead of a
 floating bubble. The module wraps the page's existing `document.body` content in a flex sibling next
 to the widget's own mount container, so the page is pushed over rather than covered. This is fully
-self-injecting — no markup changes are required on the host page.
+self-injecting — no markup changes are required on the host page. With `desktopTemplateOptions.useMargin`
+the page's content stays where it is and `<html>` gets a margin as wide as the panel instead.
 
 For the end-to-end integration (weblayer settings plus the host-page work), see the
 [Desktop AI Mode setup guide](../guides/05-side-panel.md).
@@ -314,6 +315,7 @@ desktopTemplateOptions?: {
   width?: string      // default: '470px'
   minWidth?: string   // default: '360px'
   maxWidth?: string   // default: '80vw'
+  useMargin?: boolean // default: false
 }
 ```
 
@@ -323,6 +325,7 @@ desktopTemplateOptions?: {
 | `width` | `'470px'` | Panel width while open. Accepts any CSS width value. |
 | `minWidth` | `'360px'` | Minimum width, also the lower clamp while drag-resizing. |
 | `maxWidth` | `'80vw'` | Maximum width, also the upper clamp while drag-resizing. `vw`, not `%` — the panel's containing block shrink-wraps around the panel itself, so a `%` value would resolve against a circular basis. |
+| `useMargin` | `false` | `true`: the panel is `position: fixed` on its edge and, while it is open, `<html>` gets a margin as wide as the panel; the page's content is not moved and `window` keeps scrolling. See [With `useMargin`](../guides/05-side-panel.md#with-usemargin). |
 
 ### Product List Display
 
@@ -396,6 +399,7 @@ ui.fn: {
     config: { source: string; product?: AssistantCarouselMessageDataItem; parentProduct?: AssistantCarouselMessageDataItem }
   ) => { newTab?: boolean } | void
   hideSearchResultCarousels?: () => boolean
+  isShowingSearchResults?: (a: { resultsId: string }) => boolean
 }
 ```
 
@@ -406,7 +410,8 @@ ui.fn: {
 - `getProductPrices` — when set, called with the product (or variant) wherever a price is about to be rendered — product cards, the mini PDP, and AI Mode's product grid and quick view, not tenant `ui.component` overrides. Every field of the returned object is optional: a returned field wins over the response's own value, and a field that is omitted or `null`/`undefined` falls back to the response (return `''` to show no price). Called per variant as well — on the selected variant, and on every variant when `supportPriceRange` is on (unless the card shows a variant selector). May return the object or a Promise of it: while pending no price is shown, and a settled result is cached per product for the page's life so an `async` callback runs once per product; a sync result is not cached and runs on every render, so keep it cheap. Display only — analytics, add-to-cart and the assistant's context still use the response's price. See [Customize components](../guides/03-customize-components.md#fngetproductprices).
 - `goToProductPage` — when set, called instead of navigating to the product URL when a shopper clicks into a product (view details / go to product page / mini-PDP's go-to-PDP button). The widget still logs (analytics hook, a chat event rendered as a "Now viewing product {product_title}" banner, and the click-out event) — this only replaces navigation. `config.source` is the link type the click came from; `config.parentProduct` is the top-level product owning the clicked variant (equal to `variant` when there is no separate variant page). `variant` only carries the base product fields (`id`, `url`, `title`, `image`, `price`, …), the mini-PDP / stock attributes and variant-level attributes — other merchant attributes (card tags, the attribute logged as category, `productAttributesToLog` fields) live on `config.parentProduct`, so read them from there. See [`ui.stateText`](#uistatetext) to customize the banner text.
 - `getLinkOptions` — when set, called synchronously right before a link in a response opens: a text link, a product card / product-card menu / mini-PDP go-to-PDP click, or AI Mode's quick-view button. A returned `newTab` (`true` / `false`) wins over `openPdpInNewTab`; returning nothing, an object without `newTab`, or throwing falls back to it. Not called when `goToProductPage` takes the navigation over (default widget only; AI Mode does not use it), for `.pdf` text links in the default widget (in-chat PDF viewer; AI Mode has none, so its `.pdf` links do go through it), for header links, or for the buttons and carousel links in an external agent's attachments (text links in an external agent's message do go through it). See [Customize components](../guides/03-customize-components.md#fngetlinkoptions).
-- `hideSearchResultCarousels` — return `true` to hand plain search result batches (`result_source: 'SEARCH'`) to the host instead of rendering them: the widget suppresses its own carousel and Compare button for them, does not count them towards the unread badge on the collapsed widget, and pushes them to [`hooks.searchedProducts`](./hooks.md#searchedproducts) (both live and when replaying chat history). Return `false` to render them in the chat. Unset, throwing, or returning anything but a boolean means `true` when [`desktopTemplate`](#desktop-ai-mode-side-panel) is `'ai_mode'` and `false` otherwise. `SIMILAR_PRODUCTS` and `SEARCH_AND_SIMILAR_PRODUCTS` batches are not affected and stay in the chat (see `hideSimilarCarouselPrompts` to drop their prompt buttons). It is called synchronously, once per search result batch when the batch first shows up, and that answer sticks for the batch until the page reloads, across single-page-app navigations and `source` switches. See [Customize components](../guides/03-customize-components.md#fnhidesearchresultcarousels).
+- `hideSearchResultCarousels` — return `true` to hand plain search result batches (`result_source: 'SEARCH'`) to the host instead of rendering them: the widget draws one "View products" link per answer in place of their carousels, which hands that answer's batches to the host again, shows no Compare button for them, does not count them towards the unread badge on the collapsed widget, and pushes them to [`hooks.searchedProducts`](./hooks.md#searchedproducts) (both live and when replaying chat history). Return `false` to render them in the chat. Unset, throwing, or returning anything but a boolean means `true` when [`desktopTemplate`](#desktop-ai-mode-side-panel) is `'ai_mode'` and `false` otherwise. `SIMILAR_PRODUCTS` and `SEARCH_AND_SIMILAR_PRODUCTS` batches are not affected and stay in the chat (see `hideSimilarCarouselPrompts` to drop their prompt buttons). It is called synchronously, once per search result batch when the batch first shows up, and that answer sticks for the batch until the page reloads, across single-page-app navigations and `source` switches. See [Customize components](../guides/03-customize-components.md#fnhidesearchresultcarousels).
+- `isShowingSearchResults` — return `true` when the page currently shows the handed-off batch `resultsId` (its [`results_id`](./hooks.md#searchedproducts)); a "View products" link reads "Currently viewing" while it returns `true` for every batch the link stands for. Anything else, a throw included, shows the link. Called synchronously on every render of the link and again after each hand-off and single-page-app route change, so keep it cheap. See [Customize components](../guides/03-customize-components.md#fnisshowingsearchresults).
 
 ### `ui.translation`
 

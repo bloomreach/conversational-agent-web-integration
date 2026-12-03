@@ -310,6 +310,9 @@ Modifier: clarity-mini-pdp--inside
       * clarity-assistant-text-message
       * clarity-assistant-carousel-message--horizontal
       * clarity-assistant-carousel-message--vertical
+      * clarity-view-products (in place of a search result carousel handed to the page, see [`fn.hideSearchResultCarousels`](../guides/03-customize-components.md#fnhidesearchresultcarousels))
+        * clarity-view-products-button
+        * clarity-currently-viewing (instead of the button while [`fn.isShowingSearchResults`](../guides/03-customize-components.md#fnisshowingsearchresults) returns `true`)
       * clarity-user-text-message
       * clarity-debug-message
       * clarity-error-message
@@ -558,6 +561,11 @@ these ids/classes use their own `cocoaas-` prefix rather than `clarity-`.
 only while open), named after the edge of the wrapper that faces `#...-page-content`: `-side-left` when
 the panel is on the right, `-side-right` when it is on the left. Order of `#...-widget-wrapper`
 vs `#...-page-content` under the host depends on `desktopTemplateOptions.chatContainerPosition`.
+
+With [`desktopTemplateOptions.useMargin`](../guides/05-side-panel.md#with-usemargin) the host carries
+`.cocoaas-desktop-ai-mode-margin-layout` and has no `#...-page-content`: the page's content stays in
+`document.body`, and `#...-widget-wrapper` is `position: fixed`. The panel's current width is then in the
+CSS variable `--cocoaas-desktop-ai-mode-panel-width` on `<html>` (`0px` while the panel is closed).
 
 The resize handle and separator border live on the widget side rather than inside
 `#...-widget-mount` itself, since that div is filled entirely by the widget's own markup (via

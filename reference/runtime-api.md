@@ -78,7 +78,7 @@ After the bundle has loaded, a call with `source` is equivalent to calling `setS
 
 ### Which widget template handles the call
 
-Calls are routed to whichever widget template is live on the page — the default widget or AI Mode (see [`widgetTemplate`](./weblayer-config.md#widgettemplate)) — so integrations do not need to know which bundle was loaded. Each template implements the subset of actions that is meaningful to it and ignores the rest; AI Mode, for example, has no badge and is always open, so `show_badge` / `hide_badge` / `open_chat` / `close_chat` are no-ops there, and it does not support `inject_chat` or `get_recommendations`.
+Calls are routed to whichever widget template is live on the page — the default widget or AI Mode (see [`widgetTemplate`](./weblayer-config.md#widgettemplate)) — so integrations do not need to know which bundle was loaded. Each template implements the subset of actions that is meaningful to it and ignores the rest; AI Mode, for example, has no badge and is always open, so `show_badge` / `hide_badge` / `open_chat` / `close_chat` are no-ops there, and it does not support `inject_chat`, `get_recommendations` or `show_latest_search_results`.
 
 To address one template explicitly, add `template` to `args`. It is routing metadata and is stripped before the action is delivered:
 
@@ -247,6 +247,16 @@ Re-synchronize the widget's chat state. In AI Mode it reloads the current sessio
 
 ```javascript
 await window.CLARITY?.call('sync_chat')
+```
+
+---
+
+### `show_latest_search_results`
+
+Hand the latest answer's search results to the page again, for a "Back to latest" button on a page showing earlier results. The widget fires [`searchedProducts`](./hooks.md#searchedproducts) with that answer's handed-off batches (`from_history: false`) and scrolls the chat to its end. Waits until the widget is shown and initialized; does nothing when no search results were handed to the page. See [Side panel](../guides/05-side-panel.md#23-render-widget-search-results-on-your-own-grid).
+
+```javascript
+await window.CLARITY?.call('show_latest_search_results')
 ```
 
 ---
