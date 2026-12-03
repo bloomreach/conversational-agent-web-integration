@@ -243,7 +243,9 @@ Fields: same as `clarityRespond` **except** no `product_ids`, `carousel_product_
 #### `externalAgentRespond`
 
 Fired when an external agent returns a response — the provider's own bot (`response_source`
-`'ai_agent'`) or a human agent (`'live_agent'`).
+`'ai_agent'`), a human agent (`'live_agent'`), a helpdesk rule such as a Zendesk messaging trigger
+(`'trigger'`), or your [satisfaction survey app](../guides/08-customer-service-zendesk.md#4-what-to-hand-to-bloomreach) (the name it posts under in Zendesk, such as
+`'simplesat'`).
 
 **Action:** `external_agent_respond`
 
@@ -515,15 +517,16 @@ Fields: `agent_id`, `source`, `text`?, `qrs`?
 
 #### `searchedProducts`
 
-Fired when search results are handed to the page instead of rendering in the chat (see [`ui.fn.hideSearchResultCarousels`](./widget-config.md#function-overrides)), carrying those batches.
+Fired when search results are handed to the page instead of rendering in the chat (see [`ui.fn.hideSearchResultCarousels`](./widget-config.md#function-overrides)), carrying those batches. Fired again, for the batches a "View products" link in the chat stands for, when the shopper clicks it, and for the latest answer's batches on [`show_latest_search_results`](./runtime-api.md#show_latest_search_results).
 
 ```ts
 searchedProducts?: (a: HookParams) => void
 ```
 
-Fields: `agent_id`, `source`, `products_data`?, `from_history`?
+Fields: `agent_id`, `source`, `products_data`?, `latest_results_ids`?, `from_history`?
 
-`products_data` — array of `{ rephrased_query?: string, result_source: 'SEARCH', data: CarouselItem[] }`: only plain search batches are handed to the page.
+`products_data` — array of `{ results_id: string, rephrased_query?: string, category_name?: string, result_source: 'SEARCH', data: CarouselItem[] }`: only plain search batches are handed to the page. `results_id` identifies the batch and stays the same across page loads, replays and clicks. `category_name` is the label the assistant grouped the batch's products under, when it did.
+`latest_results_ids` — the `results_id`s of the latest answer that handed batches to the page, in order, so the page can tell whether it shows the latest results. One product can be in several batches.
 `from_history` — `true` when loaded from existing chat history.
 
 ---
@@ -571,7 +574,7 @@ The properties that can appear in the params object of an engagement hook.
 | `products_display_type` | `string` | How products in a response were displayed: `'carousel'` \| `'thumbnail'` \| `'carousel_with_thumbnail'` | `clarityRespond`, `clarityRespondProduct`, `clarityRespondButton` |
 | `carousel_product_ids` | `string[]` | Subset of `product_ids` that appeared in the carousel (vs thumbnail) section | `clarityRespond` |
 | `message` | `string` | Text content of a response or warning/error description; for `checkoutCancel`, what ended the checkout | `clarityRespond`, `clarityRespondProduct`, `clarityRespondButton`, `externalAgentRespond`, `clarityWarning`, `clarityError`, `checkoutCancel` |
-| `response_source` | `string` | Source of a response, derived from response metadata. Clarity responses: `'PDKB'` \| `'PDKBG'` (product question answered from the knowledge base, `G` = with general knowledge) \| `'KB'` \| `'KBG'` (knowledge-base question) \| `'gk'` (general knowledge only); absent for a plain product search. External agents: `'ai_agent'` (the provider's bot) \| `'live_agent'` (a human agent) | `clarityRespond`, `clarityRespondProduct`, `clarityRespondButton`, `externalAgentRespond` |
+| `response_source` | `string` | Source of a response, derived from response metadata. Clarity responses: `'PDKB'` \| `'PDKBG'` (product question answered from the knowledge base, `G` = with general knowledge) \| `'KB'` \| `'KBG'` (knowledge-base question) \| `'gk'` (general knowledge only); absent for a plain product search. External agents: `'ai_agent'` (the provider's bot) \| `'live_agent'` (a human agent) \| `'trigger'` (a message a helpdesk rule sent, such as a Zendesk messaging trigger) \| for your [satisfaction survey app](../guides/08-customer-service-zendesk.md#4-what-to-hand-to-bloomreach)'s message, the name it posts under in Zendesk (such as `'simplesat'`); more values may be added, so read any other value as not a human agent | `clarityRespond`, `clarityRespondProduct`, `clarityRespondButton`, `externalAgentRespond` |
 | `suggested_buttons` | `Prompt[]` | All suggestion buttons in a Clarity response (quick replies + prompt buttons combined) | `clarityRespond`, `clarityRespondProduct`, `selectProduct`, `deselectProduct` |
 | `prompts` | `Prompt[]` | Prompt-type buttons only | `clarityRespond` |
 | `qrs` | `QuickReply[]` | Quick reply buttons only | `clarityRespond`, `initialMessage` |

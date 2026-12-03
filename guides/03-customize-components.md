@@ -334,7 +334,7 @@ The returned URL is tried first; if it fails to load, the image from the Clarity
 
 ### `fn.hideSearchResultCarousels`
 
-Decides whether plain search results (`result_source: 'SEARCH'`) go to your page instead of the chat. While it returns `true`, the widget does not render their carousel or its Compare button, does not count them towards the unread badge on the collapsed widget, and hands them to your page through [`searchedProducts`](../reference/hooks.md#searchedproducts), both live and when replaying chat history. While it returns `false`, they render in the chat like any other carousel and are not sent to the page. Unset, it behaves as `true` under [`desktopTemplate: 'ai_mode'`](../reference/widget-config.md#desktop-ai-mode-side-panel) and as `false` otherwise.
+Decides whether plain search results (`result_source: 'SEARCH'`) go to your page instead of the chat. While it returns `true`, the widget draws one **View products** link per answer in place of their carousels, where the answer's last one was, shows no Compare button for them, does not count them towards the unread badge on the collapsed widget, and hands them to your page through [`searchedProducts`](../reference/hooks.md#searchedproducts), both live and when replaying chat history. Clicking the link hands those batches to your page again, in order. While it returns `false`, they render in the chat like any other carousel and are not sent to the page. Unset, it behaves as `true` under [`desktopTemplate: 'ai_mode'`](../reference/widget-config.md#desktop-ai-mode-side-panel) and as `false` otherwise.
 
 A product detail page usually has no results grid, so a storefront with its own grid typically keeps search results in the chat on its product detail pages:
 
@@ -353,6 +353,26 @@ ui: {
 - **Called once per search result batch**, when the batch first shows up, and the answer sticks for that batch until the page reloads: navigating a single-page app or switching to another trigger's configuration (`source`) afterwards does not move it between the chat and the page.
 
 See [Side panel](./05-side-panel.md#14-hand-search-results-to-the-page) for the full hand-over.
+
+### `fn.isShowingSearchResults`
+
+Tells the widget which handed-off search results your page shows, so their **View products** link reads **Currently viewing** instead. It receives `{ resultsId }`, a batch's [`results_id`](../reference/hooks.md#searchedproducts), and returns `true` when the page shows that batch. A link reads **Currently viewing** while it returns `true` for every batch the link stands for. Recommended wherever search results are handed to the page; unset, every link stays.
+
+Read the page's current state, typically the results URL. With the batch ids in a `clarityResults` URL parameter, as in the [side panel example](../examples/side-panel/README.md):
+
+```js
+ui: {
+  fn: {
+    isShowingSearchResults({ resultsId }) {
+      return new URLSearchParams(location.search).get('clarityResults')?.split(',').includes(resultsId) === true
+    }
+  }
+}
+```
+
+- Called synchronously on every render of a link, and again after each hand-off and single-page-app route change, so keep it cheap.
+- Anything but `true` shows the link; a throw is logged to the console once.
+- The labels are the translation keys `viewProducts` and `currentlyViewing`, which [`ui.translation`](../reference/widget-config.md#uitranslation) can override.
 
 ---
 

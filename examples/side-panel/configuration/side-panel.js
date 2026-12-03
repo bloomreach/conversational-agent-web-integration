@@ -22,6 +22,13 @@ const weblayerConfig = {
         //    which has no results grid.
         //    Note: /products/ stands for however your product pages are recognised
         hideSearchResultCarousels: () => !window.location.pathname.startsWith('/products/'),
+        // 3. The chat's "View products" link of the results your page shows reads "Currently viewing".
+        //    Note: clarityResults stands for the URL parameter your results page carries the batch ids in
+        isShowingSearchResults: ({ resultsId }) =>
+          new URLSearchParams(window.location.search)
+            .get('clarityResults')
+            ?.split(',')
+            .includes(resultsId) === true,
       },
     },
   },

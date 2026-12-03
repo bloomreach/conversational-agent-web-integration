@@ -88,7 +88,7 @@ Each event links to its params in [`hooks.md`](../reference/hooks.md).
 | [`Clarity:externalAgentRespond`](../reference/hooks.md#externalagentrespond) | A customer-service agent answers after a [hand-over](08-customer-service-zendesk.md) | |
 | [`Clarity:externalAgentRespondFailed`](../reference/hooks.md#externalagentrespondfailed) | A customer-service agent's message or update could not be processed; the shopper sees an error message | |
 | [`Clarity:initialMessage`](../reference/hooks.md#initialmessage) | The initial assistant message has loaded | |
-| [`Clarity:searchedProducts`](../reference/hooks.md#searchedproducts) | Search results are handed to your page by [`fn.hideSearchResultCarousels`](03-customize-components.md#fnhidesearchresultcarousels) | Render the results on your page |
+| [`Clarity:searchedProducts`](../reference/hooks.md#searchedproducts) | Search results are handed to your page by [`fn.hideSearchResultCarousels`](03-customize-components.md#fnhidesearchresultcarousels), again when the shopper clicks **View products** in the chat | Render the results on your page |
 
 In the default widget, `userRespond` and `clarityRespond` also fire one `userRespondProduct` / `clarityRespondProduct` per product and one
 `clarityRespondButton` per suggested button, for per-product and per-button reports.

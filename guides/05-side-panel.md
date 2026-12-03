@@ -12,7 +12,7 @@ This guide is for developers who integrate the widget on a storefront. It's orga
 - **Part 4: Support multi-page storefronts.** Covers sites where every navigation is a full page load.
 - **Part 5: Mount into your own container.** Covers an alternative setup for layouts that the built-in side panel can't produce.
 
-The side panel is for desktop only. The widget doesn't check the viewport size, so target the weblayer at desktop devices. The widget injects everything it needs into the page, so you don't need any host markup or container element. The only CSS your page needs is `body { margin: 0 }` ([2.1](#21-page-layout-checklist-required)).
+The side panel is for desktop only. The widget doesn't check the viewport size, so target the weblayer at desktop devices. The widget injects everything it needs into the page, so you don't need any host markup or container element. The only CSS your page needs is `body { margin: 0 }` ([2.1](#21-check-your-page-layout-required)).
 
 > **IMPORTANT**
 > `widget.ui.desktopTemplate: 'ai_mode'` (described in this guide) is different from the AI mode widget template. `desktopTemplate` sets a layout for the default widget. `widgetTemplate: 'ai_mode'` loads a different widget bundle: the full-screen conversational search. Leave `widgetTemplate` unset when you follow this guide.
@@ -28,7 +28,7 @@ The side panel is for desktop only. The widget doesn't check the viewport size, 
 |---|---|---|
 | Side panel layout | [`widget.ui.desktopTemplate`](#11-turn-on-the-side-panel), [`widget.ui.desktopTemplateOptions`](#12-set-panel-options) | [Layout checklist](#21-check-your-page-layout-required) |
 | Product clicks routed through your single-page app (SPA) router | [`widget.ui.fn.goToProductPage`](#13-route-product-clicks-through-your-router) | [Router bridge](#25-expose-your-single-page-app-router) |
-| Search results shown on your own product grid | [`widget.ui.fn.hideSearchResultCarousels`](#14-hand-search-results-to-the-page) | [Results listener](#23-render-widget-search-results-on-your-own-grid) |
+| Search results shown on your own product grid | [`widget.ui.fn.hideSearchResultCarousels`, `widget.ui.fn.isShowingSearchResults`](#14-hand-search-results-to-the-page) | [Results listener](#23-render-widget-search-results-on-your-own-grid) |
 | Page context (current product, category) | [`productIds`, `pageType`, or `getContext`](#15-pass-page-context) | [Live page data](#24-expose-live-page-context) for SPAs |
 | Product detail page (PDP) awareness (product questions, context banner) | [`showPDPEnterQuestions`, `showContextStateChange`](#16-react-to-product-page-changes) | Same as page context |
 | Panel kept open across full page loads (multi-page sites) | [Show the widget on every page](#41-what-happens-on-a-page-load) | [Results across a page load](#43-keep-search-results-across-a-page-load) |
@@ -66,6 +66,7 @@ widget: {
       width: '470px',                 // default
       minWidth: '360px',              // default
       maxWidth: '80vw',               // default
+      useMargin: false,               // default
     },
   },
 }
@@ -76,6 +77,7 @@ widget: {
 | `chatContainerPosition` | `'right'` | The edge the panel occupies: `'left'` or `'right'`. The page content moves to the other side. |
 | `maxWidth` | `'80vw'` | Maximum width, including when the shopper drags the handle. Use `px` or `vw`, not `%`. A percentage resolves against the panel's own box. |
 | `minWidth` | `'360px'` | Minimum width, including when the shopper drags the handle. |
+| `useMargin` | `false` | If `true`, the widget makes room for the panel with a margin on `<html>` instead of moving the page content into a column. See [With `useMargin`](#with-usemargin). |
 | `width` | `'470px'` | Panel width while open. Accepts any CSS width value. |
 
 The panel keeps a width the shopper sets by dragging only while it stays open. The next time the chat opens, the panel returns to `width`.
@@ -111,10 +113,12 @@ Links inside assistant text messages don't go through `goToProductPage` and open
 
 On a storefront with its own product grid, the page renders the search results instead of the chat. This is the default when you set `desktopTemplate: 'ai_mode'`. For every result batch from a plain search (`result_source: 'SEARCH'`), the widget:
 
-- Doesn't render the carousel or its **Compare** button in the chat.
+- Draws a **View products** link in the chat in place of the carousel, one per answer, where that answer's last such carousel was. The link has no **Compare** button.
 - Calls the `searchedProducts` hook and dispatches a `Clarity:searchedProducts` event on `window` that carries the products.
 
-Your page must listen for that event and show the products. For details, see [2.3](#23-render-widget-search-results-on-your-own-grid). Other product batches stay in the chat, such as `SIMILAR_PRODUCTS`, `SEARCH_AND_SIMILAR_PRODUCTS`, and products in the the initial message.
+Clicking the link fires the event again with those batches, in order, so the shopper can bring an earlier answer's results back to the page.
+
+Your page must listen for that event and show the products. For details, see [2.3](#23-render-widget-search-results-on-your-own-grid). Other product batches stay in the chat, such as `SIMILAR_PRODUCTS`, `SEARCH_AND_SIMILAR_PRODUCTS`, and products in the initial message.
 
 A product detail page usually has no results grid. To keep search results in the chat on specific pages, decide per page:
 
@@ -135,6 +139,8 @@ The return value controls where search results appear:
 
 To keep every carousel inside the side panel, return `false` on every page. For details, see [`fn.hideSearchResultCarousels`](./03-customize-components.md#fnhidesearchresultcarousels).
 
+Also set [`fn.isShowingSearchResults`](./03-customize-components.md#fnisshowingsearchresults) (recommended). It tells the widget which batches the page shows, and their link reads **Currently viewing** instead. It reads the batch IDs that your results page puts in its URL ([2.3](#23-render-widget-search-results-on-your-own-grid)), as [`side-panel.js`](../examples/side-panel/configuration/side-panel.js) does.
+
 If you prefer a callback to a DOM event, register the hook in the weblayer instead:
 
 ```javascript
@@ -142,7 +148,7 @@ widget: {
   hooks: {
     version: 'WBL_BUNDLE',
     searchedProducts: (a) => {
-      // a.products_data, a.from_history — same payload as the window event's detail
+      // a.products_data, a.latest_results_ids, a.from_history — same payload as the window event's detail
     },
   },
 }
@@ -263,6 +269,32 @@ To style elements around the panel column, use these classes:
 
 For the full DOM tree, see [`styles.md`](../reference/styles.md#desktop-ai-mode-side-panel-cocoaas-desktop-ai-mode-).
 
+#### With `useMargin`
+
+With [`useMargin: true`](#12-set-panel-options) the widget leaves the page's markup where it is:
+
+```
+html                                              margin and max-width set while the panel is open
+└── body
+    ├── …                                         your page, unchanged
+    └── #cocoaas-desktop-ai-mode-host.cocoaas-desktop-ai-mode-margin-layout
+        └── #cocoaas-desktop-ai-mode-widget-wrapper   position: fixed, full height, on the panel's edge
+              └── #cocoaas-desktop-ai-mode-widget-mount
+```
+
+While the panel is open, `<html>` gets an inline margin on the panel's side as wide as the panel, and a matching `max-width`. `window` keeps scrolling, with its scrollbar on the viewport's edge, and a closed panel leaves `<html>` as your page styled it. The checklist above and `body { margin: 0 }` do not apply. Check these instead:
+
+- **`position: fixed` elements.** They stay relative to the viewport, so a fixed header reaches across the panel. The panel's current width is in `--cocoaas-desktop-ai-mode-panel-width` on `<html>` (`0px` while closed); use it to keep them clear, on the side the panel is on:
+
+  ```css
+  .site-header { right: var(--cocoaas-desktop-ai-mode-panel-width, 0px) }
+  ```
+
+- **Stacking.** The panel has no `z-index`, so your modals, drawers and anything else with a positive `z-index` paint over it. To change that, set a `z-index` on `#cocoaas-desktop-ai-mode-widget-wrapper`.
+- **Content wider than the room left.** An element with a fixed width, a `min-width` or `width: 100vw` does not shrink with the page and overflows it.
+
+The classes in the table above are the same.
+
 ### 2.2 Open, close and observe the panel from page code (optional)
 
 The panel follows the widget's state. It opens when the chat opens and collapses when the chat is closed, minimized, or hidden. Any button on your page can control the panel through the Conversational agent runtime API:
@@ -295,20 +327,28 @@ In the Next.js example:
 - [`ClarityBridge.jsx`](../examples/side-panel/react/ClarityBridge.jsx) listens for the event and navigates to the results page.
 - [`SearchResults.jsx`](../examples/side-panel/react/SearchResults.jsx) shows the products.
 
-The example stores the products under a key that it also adds to the results URL. This gives every answer its own URL, so a new answer still updates the results page when the shopper is already on it.
+The example stores the products under their batches' `results_id`s, which it also adds to the results URL. This gives every answer its own URL, so a new answer still updates the results page when the shopper is already on it, and `fn.isShowingSearchResults` can tell from the URL which results the page shows.
 
 Event payload (`event.detail`):
 
 | Field | Description |
 |---|---|
 | `from_history` | `true` when the widget replays an existing conversation on page load. Skip these events so a reload doesn't navigate the shopper away. |
-| `products_data` | Array of batches: `{ rephrased_query?, result_source?, data: [...] }`. Each batch is a `result_source: 'SEARCH'` batch that the widget didn't render. |
+| `products_data` | Array of batches: `{ results_id, rephrased_query?, category_name?, result_source?, data: [...] }`. Each batch is a `result_source: 'SEARCH'` batch that the widget didn't render. |
+| `products_data[].results_id` | Identifies the batch. It's the same on every page load, replay, and click. |
+| `products_data[].category_name` | The label the assistant grouped the batch's products under, when it did. Use it as a heading for the batch on your grid. |
 | `products_data[].data[]` | The products. Each product has `id`, `title`, `url`, `image`, `price`, `originalPrice`, `variants`, and the merchant attributes configured for the persona. |
+| `latest_results_ids` | The `results_id`s of the latest answer that handed batches to the page, in order. |
+
+The event fires for each answer that brings search results, for the batches of a **View products** link the shopper clicks, and for the latest answer when your page calls [`show_latest_search_results`](../reference/runtime-api.md#show_latest_search_results).
+
+Recommended: when a shown batch isn't in `latest_results_ids`, the shopper went back to an earlier answer. Say so above the grid, for example "Showing earlier results", with a **Back to latest** button that calls `window.CLARITY.call('show_latest_search_results')`. The widget hands the latest answer's results to the page again and scrolls the chat to its end. `SearchResults.jsx` shows both.
 
 When you map the product data, note the following:
 
 - `price` is the current price. `originalPrice`, if present, is the pre-discount price to show crossed out.
 - `url` is the product page URL from your catalog.
+- One product can be in several batches of an event. If you merge them into one grid, keep each product once, by `id`, as the examples do.
 - The widget keeps the products in memory only, so reloading the results page loses them. To keep them across a page load, see [Keep search results across a page load](#43-keep-search-results-across-a-page-load).
 
 ### 2.4 Expose live page context
@@ -377,7 +417,7 @@ On a storefront where every link triggers a full page load, such as server-rende
 
 - **The conversation is kept.** The widget restores it on the new page.
 - **The open state is kept, but the widget starts hidden.** The browser remembers whether the chat was open, and the chat opens again as soon as something on the new page shows the widget. A trigger weblayer loads the widget hidden and shows it only when the shopper uses the trigger. With triggers alone, the panel stays collapsed after every navigation.
-- **The panel is rebuilt.** The widget restructures `<body>` as described in [Check your page layout](#21-check-your-page-layout-required). The panel then slides open from width 0 and pushes the page content aside. Expect this reflow on every page load while the chat is open.
+- **The panel is rebuilt.** The widget restructures `<body>` as described in [Check your page layout](#21-check-your-page-layout-required). With [`useMargin`](#with-usemargin), the widget sets the margin on `<html>` instead. The panel then slides open from width 0 and pushes the page content aside. Expect this reflow on every page load while the chat is open.
 - **A dragged width isn't kept.** The panel opens at the `width` set in [Set panel options](#12-set-panel-options) on each page.
 
 To keep the chat open across pages, show the widget on every page the shopper can reach from the chat. One way is a follow-up weblayer with `directShowWidget: true`. The `follow_up` template loads the widget without any trigger UI, and the flag shows the widget as soon as it initializes:
@@ -418,7 +458,7 @@ Whichever method you use, note the following:
 - **Badge.** While the panel is collapsed, the widget's badge stays on screen (`position: fixed` at [`ui.position`](../reference/widget-config.md#layout--positioning)) and reopens the chat. To let shoppers reopen the chat only from a trigger or your own button (see [Open, close, and observe the panel from page code](#22-open-close-and-observe-the-panel-from-page-code-optional)), hide the badge (`clarity-minimized`) with CSS.
 - **Consistent settings.** Use the same `desktopTemplate` and `desktopTemplateOptions` in every weblayer that can run on the same page. All these weblayers share one widget and one side panel.
 - **Initial state.** Leave [`PARAM_initialState`](../reference/widget-config.md#initial-state) at its default. The value `3` (force-minimized) closes the chat on every page load, so the panel collapses each time the shopper navigates.
-- **Audience.** Every weblayer with the side panel restructures the page as described in [Check your page layout](#21-check-your-page-layout-required). This happens as soon as the widget loads, whether or not the chat is open, for every visitor the weblayer runs for. A follow-up weblayer on every page restructures every page on the site. To exclude visitors who never used the chat, limit the weblayer's audience, for example to visitors with a [`clarity` event](../reference/analytics-events.md).
+- **Audience.** Every weblayer with the side panel restructures the page as described in [Check your page layout](#21-check-your-page-layout-required). This happens as soon as the widget loads, whether or not the chat is open, for every visitor the weblayer runs for. A follow-up weblayer on every page restructures every page on the site. To exclude visitors who never used the chat, limit the weblayer's audience, for example to visitors with a [`clarity` event](../reference/analytics-events.md). Alternatively, set [`useMargin`](#with-usemargin), which changes the page only while the panel is open.
 
 ### 4.2 What changes in Parts 1 and 2
 
@@ -436,14 +476,14 @@ Current browsers allow about 5 MB of `sessionStorage` per origin, shared with ev
 
 Include this listener on every page, because the shopper can ask a question from any page. The event fires after the assistant's answer is complete, so the navigation doesn't cut off the reply.
 
-Navigate even if storing the products fails. The chat doesn't show these results because they were handed to the page, so a shopper left on the current page sees an answer without products. The results aren't lost, though. Each time the widget loads on a page, it replays the conversation's handed-off search results as a `searchedProducts` event with `from_history: true`. Your results page can read them from there.
+Navigate even if storing the products fails. The chat shows only a **View products** link for these results, so a shopper left on the current page sees an answer without products. The results aren't lost, though. Each time the widget loads on a page, it replays the conversation's handed-off search results as a `searchedProducts` event with `from_history: true`. Your results page can read them from there.
 
 On the results page, read the stored products. If there are none, fall back to the replay, as shown in the second half of the same file.
 
 When you implement the results page, consider the following:
 
-- **Rendering.** `renderProducts` in the example stands for your own product card rendering.
-- **Which batch to show.** The replay covers the whole conversation and doesn't indicate which answer each batch belongs to. The example shows the last batch, which contains the latest answer's results if that answer returned a single batch.
+- **Rendering.** `renderProducts` in the example stands for your own product card rendering, and `renderEarlierResultsNotice` for the note from [2.3](#23-render-widget-search-results-on-your-own-grid).
+- **Which batches to show.** The replay covers the whole conversation. The example renders the batches whose `results_id` is in its URL.
 - **Listener timing.** The widget dispatches the replay once, while it initializes and before `Clarity:initialized`. You can't request it again. Register the listener synchronously when your script starts, not after your own data loads.
 - **Script order.** Whether your script runs before the widget initializes depends on your page. If the Marketing snippet is inline and your bundle is deferred, your script runs first, because the replay follows several network round trips after the snippet. If your script might start later, you can't recover a missed replay.
 - **Loading and fallback states.** The replay arrives only after the widget loads and fetches the conversation, so show a loading state until then. Stop waiting after a timeout of your own. If neither the stored results nor the replay arrive, give the shopper a way to ask again, for example an empty grid with a button that opens the chat.
@@ -456,7 +496,7 @@ The mapping notes in [Render widget search results on your own grid](#23-render-
 
 ### 5.1 When to use your own container
 
-`desktopTemplate: 'ai_mode'` moves **everything** in `<body>` into one column of its own flex row. This is what makes the setup markup-free. It also means your site header, navigation, and footer end up inside that column and are only as wide as the column. Mount the widget into your own container instead if your design needs any of the following:
+`desktopTemplate: 'ai_mode'` moves **everything** in `<body>` into one column of its own flex row. With `useMargin`, the margin on `<html>` narrows the page the same way. This is what makes the setup markup-free. It also means your site header, navigation, and footer end up inside that column and are only as wide as the column. Mount the widget into your own container instead if your design needs any of the following:
 
 - A full-width header above the panel.
 - A footer outside the split.
