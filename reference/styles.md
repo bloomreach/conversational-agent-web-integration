@@ -102,7 +102,7 @@ Modifiers: clarity-mobile, clarity-mobile-pdp, clarity-full-mode, clarity-parent
 * clarity-resizable-chat-wrapper-container
   * clarity-chat-wrapper
 
-Before it, with the `mobile_pdp` template or with `showBackdrop`: clarity-mobile-pdp-backdrop (+ clarity-mobile-pdp-backdrop-show while the chat is open), the dimmed page behind the open chat.
+Before it, with the `mobile_pdp` template or with `showBackdrop` outside the side panel: clarity-mobile-pdp-backdrop (+ clarity-mobile-pdp-backdrop-show while the chat is open), the dimmed page behind the open chat.
 
 ### clarity-chat-wrapper
 
@@ -243,6 +243,10 @@ Modifier: clarity-mini-pdp--inside
               * clarity-check-icon (conditional, when active)
           * clarity-menu-item (about clarity)
             * clarity-info-icon
+      * clarity-header-layout-switch (layout switch, with `desktopTemplate`, in place of the expand/collapse button)
+        * clarity-header-layout-thumb (behind the selected option)
+        * clarity-header-layout-option (+ clarity-header-layout-option-selected), one per layout
+          * clarity-small-view-icon, clarity-side-panel-icon or clarity-large-view-icon
       * clarity-header-avatar-wrapper clarity-header-action (expand/collapse button)
         * clarity-expand-icon or clarity-collapse-icon
   * clarity-header-content-right
@@ -305,7 +309,10 @@ Modifier: clarity-mini-pdp--inside
 * clarity-message-container (modifiers: clarity-with-thumbs, clarity-always-show-thumbs)
   * clarity-message-carousel-divider-container
     * clarity-message-carousel-divider
+  * clarity-live-agent-name (a human agent's name, before the first of their consecutive messages)
   * clarity-message-content-container (one per message)
+    * clarity-live-agent-message (a human agent's message, around its clarity-message-content-wrapper)
+      * clarity-live-agent-avatar (on the first of the agent's consecutive messages)
     * clarity-message-content (modifiers: clarity-full-width, clarity-assistant-carousel-message)
       * clarity-assistant-text-message
       * clarity-assistant-carousel-message--horizontal
@@ -543,7 +550,7 @@ The PDF viewer. Rendered directly into `document.body`, not inside `#cocoaas_cha
 
 ## Desktop AI-Mode Side Panel (`cocoaas-desktop-ai-mode-*`)
 
-Rendered when [`ui.desktopTemplate: 'ai_mode'`](./widget-config.md#desktop-ai-mode-side-panel) is set — a
+Rendered when [`ui.desktopTemplate: 'ai_mode'`](./widget-config.md#desktop-ai-mode-side-panel) is set, while the shopper uses the side panel — a
 separate tree appended directly to `document.body`, outside `#cocoaas_chat_wrapper`, so
 these ids/classes use their own `cocoaas-` prefix rather than `clarity-`.
 
@@ -807,7 +814,7 @@ Set as inline styles on `#cocoaas_chat_wrapper` from the `ui` configuration, so 
 | `--clarity-widget-badge-color` | `badgeFontColor` | Badge button text/icon color |
 | `--clarity-widget-error-bg` | `errorBackgroundColor` | Error message background |
 | `--clarity-widget-error-color` | `errorFontColor` | Error message text color |
-| `--clarity-widget-z-index` | `zIndex` | Widget stacking order (default: 999999) |
+| `--clarity-widget-z-index` | `zIndex` | Widget stacking order (default: 999999; usually 998 with a weblayer) |
 | `--clarity-widget-pos-top` | position top | Read by the open chat; in the default floating mode only `top` takes effect, the minimized badge takes [`position`](./widget-config.md#layout--positioning) directly |
 | `--clarity-widget-pos-bottom` | position bottom | See `--clarity-widget-pos-top` |
 | `--clarity-widget-pos-left` | position left | See `--clarity-widget-pos-top` |

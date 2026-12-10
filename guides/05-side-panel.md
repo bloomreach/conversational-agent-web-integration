@@ -12,10 +12,10 @@ This guide is for developers who integrate the widget on a storefront. It's orga
 - **Part 4: Support multi-page storefronts.** Covers sites where every navigation is a full page load.
 - **Part 5: Mount into your own container.** Covers an alternative setup for layouts that the built-in side panel can't produce.
 
-The side panel is for desktop only. The widget doesn't check the viewport size, so target the weblayer at desktop devices. The widget injects everything it needs into the page, so you don't need any host markup or container element. The only CSS your page needs is `body { margin: 0 }` ([2.1](#21-check-your-page-layout-required)).
+The side panel is for desktop only: on a viewport 600px wide or narrower, the widget shows the full-screen mobile widget instead. The widget injects everything it needs into the page, so you don't need any host markup or container element. The only CSS your page needs is `body { margin: 0 }` ([2.1](#21-check-your-page-layout-required)).
 
 > **IMPORTANT**
-> `widget.ui.desktopTemplate: 'ai_mode'` (described in this guide) is different from the AI mode widget template. `desktopTemplate` sets a layout for the default widget. `widgetTemplate: 'ai_mode'` loads a different widget bundle: the full-screen conversational search. Leave `widgetTemplate` unset when you follow this guide.
+> `widget.ui.desktopTemplate: 'ai_mode'` (described in this guide) is different from the AI mode widget template. `desktopTemplate` sets a layout for the default widget. `widgetTemplate: 'ai_mode'` loads a different widget bundle: the full-screen conversational search ([Mobile AI Mode](10-mobile-ai-mode.md)). Leave `widgetTemplate` unset when you follow this guide.
 
 ## Before you start
 
@@ -52,6 +52,8 @@ widget: {
 With this setting, the widget mounts as a column next to the page content. Everything already in `<body>`, including your site header and footer, moves into the other column. To keep the header or footer outside the split, [mount the widget into your own container](#part-5-mount-into-your-own-container-alternative) instead.
 
 The panel starts collapsed (width 0) and slides open when the chat opens. It collapses again when the chat is closed, minimized, or hidden. While the panel is open, shoppers can drag a thin handle on its inner edge to resize it. The side panel hides the header's close button unless you set [`ui.showCloseWhenInElement`](../reference/widget-config.md#display-toggles).
+
+The header shows a layout switch between the side panel and the floating widget's small and large views. See [Switching layouts](../reference/widget-config.md#switching-layouts).
 
 ### 1.2 Set panel options
 
@@ -208,6 +210,7 @@ widget: {
     showPDPEnterQuestions: true,
     showContextStateChange: true,
     // optional
+    pdpEnterQuestionsTimeout: 3000, // default
     stateText: {
       userActionProductClick: 'Now viewing product {product_title}', // default
     },
@@ -225,7 +228,7 @@ At each check, the widget compares `getContext().currentItemId` with the last pr
 
 This flag works only for shoppers who already have a conversation. Viewing a page never starts a new chat, so shoppers who haven't sent a message see nothing from this flag. The widget also skips the check when a trigger opens the chat and sends a message at the same time, such as a product listing page (PLP) banner. That message already carries the new context.
 
-After a route change, the widget waits up to 3 seconds for `getContext().currentItemId` to change. This gives a `getContext` function that reads the product from the DOM time to see the new page. Only one check runs at a time, and the widget ignores any new trigger that arrives while a check is in progress.
+After a route change, the widget waits up to `pdpEnterQuestionsTimeout` (3 seconds by default) for a `getContext().currentItemId` that is set and differs from the last product it sent. Until your page has rendered the new product, leave `currentItemId` out instead of returning an ID you would correct later, such as one read from the URL. Otherwise the widget sends the context twice, and with `showContextStateChange` shows two "Page context updated" banners. Only one announcement runs at a time, and the widget ignores any new trigger that arrives while one is in progress.
 
 **`showContextStateChange`** shows a "Page context updated" banner in the chat each time the context sent to the backend has a different product than before. The banner doesn't appear for the first context in a conversation. To change the banner text, override the `pageContextUpdated` translation key through [`widget.ui.translation`](../reference/widget-config.md#uitranslation).
 
@@ -250,7 +253,9 @@ body
           └── #cocoaas-desktop-ai-mode-widget-mount
 ```
 
-The widget moves all existing children of `<body>` into `#cocoaas-desktop-ai-mode-page-content`, which scrolls independently. Set `body { margin: 0 }`. The host is exactly `100dvh` tall, so `<body>` and `window` no longer scroll. 
+The widget moves all existing children of `<body>` into `#cocoaas-desktop-ai-mode-page-content`, which scrolls independently. Set `body { margin: 0 }`. The host is exactly `100dvh` tall, so `<body>` and `window` no longer scroll.
+
+Shoppers can switch to the floating widget from the header ([Switching layouts](../reference/widget-config.md#switching-layouts)). The widget then moves your content back into `<body>` and `window` scrolls again; switching back creates a new `#cocoaas-desktop-ai-mode-page-content`. Make scroll code work in both layouts, and look the element up when you need it rather than keeping a reference. Moving your content drops the rules scripts added with `insertRule` to `<style>` elements in it, and in a browser without `Element.moveBefore` reloads its iframes; with [`useMargin`](#with-usemargin) your content is never moved.
 
 Before you turn on the panel, check the following on your page:
 
@@ -312,9 +317,11 @@ To react when the panel opens or closes, listen for the state event:
 ```javascript
 window.addEventListener('ClarityState:widgetState', (event) => {
   const state = event.detail?.state  // 'hidden' | 'minimized' | 'opened' | 'maximized'
-  const panelOpen = state === 'opened' || state === 'maximized'
+  const panelOpen = (state === 'opened' || state === 'maximized') && !!document.getElementById('cocoaas-desktop-ai-mode-host')
 })
 ```
+
+A switch between the side panel and the floating widget in the [layout switch](../reference/widget-config.md#switching-layouts) does not always fire a state event. To follow it, listen for `Clarity:buttonClick` with `button_content: 'Change Layout'` and read `layout === 'side_panel'`; the event comes just before the switch is applied.
 
 For all available actions, see [`runtime-api.md`](../reference/runtime-api.md).
 
@@ -381,7 +388,7 @@ The widget reads the context at these moments:
 - Before every message the shopper sends.
 - After every SPA route change, when `showPDPEnterQuestions` is on.
 
-The widget detects route changes by wrapping `history.pushState` and `replaceState` and listening for `popstate`. This covers any router that uses the History API, with no extra setup. After a route change, the widget waits up to 3 seconds for `getContext().currentItemId` to report the new product. That's enough for a store that updates the global object in a mount effect. If your `getContext` takes longer, for example because it waits on its own fetch, the widget skips the product questions for that navigation.
+The widget detects route changes by wrapping `history.pushState` and `replaceState` and listening for `popstate`. This covers any router that uses the History API, with no extra setup. After a route change, the widget waits for `getContext().currentItemId` to report the new product, as described in [React to product page changes](#16-react-to-product-page-changes). The default 3 seconds is enough for a store that updates the global object in a mount effect. If your `getContext` takes longer, for example because it waits on its own fetch, raise `pdpEnterQuestionsTimeout`. Otherwise the widget skips the product questions for that navigation.
 
 ### 2.5 Expose your single-page app router
 
@@ -417,7 +424,7 @@ On a storefront where every link triggers a full page load, such as server-rende
 
 - **The conversation is kept.** The widget restores it on the new page.
 - **The open state is kept, but the widget starts hidden.** The browser remembers whether the chat was open, and the chat opens again as soon as something on the new page shows the widget. A trigger weblayer loads the widget hidden and shows it only when the shopper uses the trigger. With triggers alone, the panel stays collapsed after every navigation.
-- **The panel is rebuilt.** The widget restructures `<body>` as described in [Check your page layout](#21-check-your-page-layout-required). With [`useMargin`](#with-usemargin), the widget sets the margin on `<html>` instead. The panel then slides open from width 0 and pushes the page content aside. Expect this reflow on every page load while the chat is open.
+- **The panel is rebuilt.** The widget restructures `<body>` as described in [Check your page layout](#21-check-your-page-layout-required). With [`useMargin`](#with-usemargin), the widget sets the margin on `<html>` instead. The panel then slides open from width 0 and pushes the page content aside. Expect this reflow on every page load while the chat is open, unless the shopper switched to the floating widget.
 - **A dragged width isn't kept.** The panel opens at the `width` set in [Set panel options](#12-set-panel-options) on each page.
 
 To keep the chat open across pages, show the widget on every page the shopper can reach from the chat. One way is a follow-up weblayer with `directShowWidget: true`. The `follow_up` template loads the widget without any trigger UI, and the flag shows the widget as soon as it initializes:
@@ -458,7 +465,7 @@ Whichever method you use, note the following:
 - **Badge.** While the panel is collapsed, the widget's badge stays on screen (`position: fixed` at [`ui.position`](../reference/widget-config.md#layout--positioning)) and reopens the chat. To let shoppers reopen the chat only from a trigger or your own button (see [Open, close, and observe the panel from page code](#22-open-close-and-observe-the-panel-from-page-code-optional)), hide the badge (`clarity-minimized`) with CSS.
 - **Consistent settings.** Use the same `desktopTemplate` and `desktopTemplateOptions` in every weblayer that can run on the same page. All these weblayers share one widget and one side panel.
 - **Initial state.** Leave [`PARAM_initialState`](../reference/widget-config.md#initial-state) at its default. The value `3` (force-minimized) closes the chat on every page load, so the panel collapses each time the shopper navigates.
-- **Audience.** Every weblayer with the side panel restructures the page as described in [Check your page layout](#21-check-your-page-layout-required). This happens as soon as the widget loads, whether or not the chat is open, for every visitor the weblayer runs for. A follow-up weblayer on every page restructures every page on the site. To exclude visitors who never used the chat, limit the weblayer's audience, for example to visitors with a [`clarity` event](../reference/analytics-events.md). Alternatively, set [`useMargin`](#with-usemargin), which changes the page only while the panel is open.
+- **Audience.** Every weblayer with the side panel restructures the page as described in [Check your page layout](#21-check-your-page-layout-required). This happens as soon as the widget loads, whether or not the chat is open, for every visitor the weblayer runs for who hasn't switched to the floating widget. A follow-up weblayer on every page restructures every page on the site. To exclude visitors who never used the chat, limit the weblayer's audience, for example to visitors with a [`clarity` event](../reference/analytics-events.md). Alternatively, set [`useMargin`](#with-usemargin), which changes the page only while the panel is open.
 
 ### 4.2 What changes in Parts 1 and 2
 
@@ -508,7 +515,7 @@ For the widget's own rendering, `desktopTemplate: 'ai_mode'` behaves like a pare
 
 - Square corners and no drop shadow.
 - Fills the container.
-- Uses the desktop `ui` config at any viewport width.
+- Uses the desktop `ui` config, also on a viewport 600px wide or narrower, where the side panel is not set up.
 - Renders the mini PDP inside the panel instead of beside it.
 - Opens live chat video in a pop-up window, unless you set [`ui.liveChatContainer`](../reference/widget-config.md#feature-flags).
 - Hides the close button, unless you set [`ui.showCloseWhenInElement`](../reference/widget-config.md#display-toggles).
@@ -573,7 +580,7 @@ The container must be in the DOM when the widget mounts. The widget looks up `PA
 
 ## Known limitations
 
-- **Slow page context on navigation.** After an SPA route change, the widget waits up to 3 seconds for `getContext()` to report the new product. After that, it skips the product questions for that navigation. A `getContext` that depends on its own asynchronous fetch can take longer. Publish the product ID as early as possible. For details, see [Expose live page context](#24-expose-live-page-context).
+- **Slow page context on navigation.** After an SPA route change, the widget waits up to `pdpEnterQuestionsTimeout` (3 seconds by default) for `getContext()` to report the new product. After that, it skips the product questions for that navigation. For details, see [Expose live page context](#24-expose-live-page-context).
 - **Product questions need an existing conversation.** `showPDPEnterQuestions` works only for shoppers who have sent at least one message. Viewing pages never creates a conversation, so first-time visitors get product questions from the trigger they click, not from this flag.
 - **Reflow on every page load of a multi-page site.** While the chat is open, the panel is rebuilt and slides open again after each navigation. For details, see [What happens on a page load](#41-what-happens-on-a-page-load).
 

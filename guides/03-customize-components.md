@@ -374,6 +374,26 @@ ui: {
 - Anything but `true` shows the link; a throw is logged to the console once.
 - The labels are the translation keys `viewProducts` and `currentlyViewing`, which [`ui.translation`](../reference/widget-config.md#uitranslation) can override.
 
+### `fn.sortDimensionValues`
+
+Sets the order of a variant dimension's values (size, color, …) in the mini-PDP and in a product card's variant selector ([`enableProductCardVariantSelection`](../reference/widget-config.md#display-toggles)). It is called with `{ name, values, product }` for each dimension and returns the values in the order to show, or nothing to keep the widget's order:
+
+```js
+ui: {
+  fn: {
+    sortDimensionValues({ name, values }) {
+      if (name === 'length') return [...values].reverse()
+    }
+  }
+}
+```
+
+- **`name`** — the product field the dimension comes from, e.g. `'size'`, `'color'`, `'length'`.
+- **`values`** — the dimension's values in the widget's order: sizes with an `option_index` by it, then values starting with a number, ascending, then named sizes (`XS`, `S`, `M`, `L`, `XL`, …), then the rest alphabetically.
+- **`product`** — the [product](#product); `product.variants` holds the variants carrying these values. Read-only: don't modify it.
+
+Return the same values reordered. Anything but an array keeps the widget's order, and so does a throw or a returned Promise, logged to the console once. It runs synchronously on every render of each dimension, so keep it cheap. Not applied inside a custom [component override](#component-overrides).
+
 ---
 
 ## Types

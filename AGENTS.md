@@ -31,6 +31,8 @@ weblayer is possible and described in [Getting Started](guides/README.md#standal
 | Per-shopper prices | [guides/06-context-aware-pricing.md](guides/06-context-aware-pricing.md) | |
 | Route search-bar queries to the agent | [guides/07-search-orchestration.md](guides/07-search-orchestration.md) | [reference/clarity-utils.md](reference/clarity-utils.md) |
 | Zendesk hand-over | [guides/08-customer-service-zendesk.md](guides/08-customer-service-zendesk.md) | |
+| Test the integration on the site before launch | [guides/09-ux-readiness-checklist.md](guides/09-ux-readiness-checklist.md) | |
+| Set up the full-screen mobile AI Mode page | [guides/10-mobile-ai-mode.md](guides/10-mobile-ai-mode.md) | |
 
 [examples/](examples/README.md) shows the calls and their order for custom components, add to cart, the side panel
 and search orchestration. Adapt it to the site rather than pasting it, and resolve every `Note:` comment in the

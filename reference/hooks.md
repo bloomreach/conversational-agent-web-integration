@@ -249,7 +249,7 @@ Fired when an external agent returns a response — the provider's own bot (`res
 
 **Action:** `external_agent_respond`
 
-Fields: `agent_id`, `source`, `conversation_state`, `chat_widget_state`, `chat_widget_size`, `chat_config`, `agent_type`, `agent_name`, `message`?, `error_message`?, `response_json`, `response_source`, `external_conversation_id`?, `latency`?, `received_at`?, `delay_ms`?
+Fields: `agent_id`, `source`, `conversation_state`, `chat_widget_state`, `chat_widget_size`, `chat_config`, `agent_type`, `agent_name`, `message`?, `error_message`?, `response_json`, `response_source`, `external_conversation_id`?, `latency`?, `received_at`?, `delay_ms`?, `user_respond_source` (defaults to `'in_chat'`)
 
 > A reply delivered asynchronously by helpdesk webhook (e.g. Zendesk Sunshine Conversations) answers
 > no request, so it carries `received_at` (when the backend received it) and `delay_ms` instead of
@@ -265,7 +265,7 @@ message.
 
 **Action:** `external_agent_respond_failed`
 
-Fields: `agent_id`, `source`, `conversation_state`, `chat_widget_state`, `chat_widget_size`, `chat_config`, `agent_type`, `agent_name`, `error_message`, `external_conversation_id`, `received_at`
+Fields: `agent_id`, `source`, `conversation_state`, `chat_widget_state`, `chat_widget_size`, `chat_config`, `agent_type`, `agent_name`, `error_message`, `external_conversation_id`, `received_at`, `user_respond_source` (defaults to `'in_chat'`)
 
 ---
 
@@ -371,17 +371,17 @@ Fields: `agent_id`, `source`, `conversation_state`, `chat_widget_state`, `chat_w
 
 #### `buttonClick`
 
-Fired when the user clicks a menu button inside the widget.
+Fired when the user clicks a menu button inside the widget, or an option of the header's layout switch.
 
 **Action:** `menu_click`
 
-Fields: `agent_id`, `source`, `conversation_state`, `chat_widget_size`, `chat_config`, `button_content`, `url`?
+Fields: `agent_id`, `source`, `conversation_state`, `chat_widget_size`, `chat_config`, `button_content`, `url`?, `layout`?
 
 ---
 
 #### `changeSize`
 
-Fired when the user toggles the widget between small and large.
+Fired when the user clicks the expand/collapse button. With `desktopTemplate`, the layout switch fires [`buttonClick`](#buttonclick) instead.
 
 **Action:** `change_size`
 
@@ -542,7 +542,7 @@ The properties that can appear in the params object of an engagement hook.
 | `conversation_state` | `string` | State of the conversation at the time of the event. Values: `'conversation'` (user active within last 10 min) \| `'idle'` (last user message over 10 min ago, or events exist but no user messages) \| `'initial_message'` (only the assistant's initial message, no user messages) \| `'welcome_message'` (the agent's default greeting is showing instead of a configured initial message, no user messages) \| `'home_screen'` (home screen mode, no messages) \| `'none'` (completely empty). Can be an empty string on a `clarityError` caught in the widget itself | all engagement hooks except `initialized`, `surveyShow`, `surveyClosed`, `feedbackSubmitted` |
 | `chatId` | `string` | ID of the chat conversation (the tracked event also carries it as `chat_id`) | all engagement hooks except `initialized`, `surveyShow`, `surveyClosed`, `feedbackSubmitted`, and `clarityError` caught in the widget itself |
 | `chat_widget_state` | `string` | Visibility state of the widget: `'open'` \| `'bubble'` \| `'minimized'` | `reloaded`, `widgetShown`, `productMenuClick`, `clarityRespond`, `clarityRespondProduct`, `clarityRespondButton`, `externalAgentRespond`, `externalAgentRespondFailed`, `clarityWarning`, `clarityError` (`'Back-end'` only) |
-| `chat_widget_size` | `string` | Size of the open widget: `'large'` \| `'small'` \| `'full_screen'` \| `'half_screen'`. Only present when `chat_widget_state` is `'open'` | all engagement hooks except `initialized`, `surveyShow`, `surveyClosed`, `feedbackSubmitted`, and `clarityError` caught in the widget itself |
+| `chat_widget_size` | `string` | Size of the open widget: `'large'` \| `'small'` \| `'full_screen'` \| `'half_screen'` \| `'side_panel'` (open in the desktop side panel). Only present when `chat_widget_state` is `'open'` | all engagement hooks except `initialized`, `surveyShow`, `surveyClosed`, `feedbackSubmitted`, and `clarityError` caught in the widget itself |
 | `chat_config` | `object` | Snapshot of the plugin config at the time of the event (sensitive keys excluded) | all engagement hooks except `initialized`, `surveyShow`, `surveyClosed`, `feedbackSubmitted`, and `clarityError` caught in the widget itself |
 | `has_chat` | `boolean` | Whether the chat has any messages | `initialized` |
 | `has_user_message` | `boolean` | Whether the user has ever sent a message | `initialized` |
@@ -551,10 +551,10 @@ The properties that can appear in the params object of an engagement hook.
 | `button_text` | `string` | Label of the button that triggered the event | `chatOpen`, `widgetShown`, `userRespond`, `userRespondProduct`, `clarityRespondButton` |
 | `button_payload` | `string` | JSON-encoded payload attached to the clicked button or quick reply (e.g. `target`, `source`, `productIds`, plus any merchant-defined fields). Serialized via `JSON.stringify` | `userRespond`, `userRespondProduct` |
 | `chat_opened_from_trigger` | `string` | Name of the trigger banner that opened the chat | `chatOpen`, `widgetShown` |
-| `chat_opened_from_trigger_component` | `string` | Trigger component (e.g. trigger template) that opened the chat | `chatOpen`, `widgetShown` |
+| `chat_opened_from_trigger_component` | `string` | Trigger component (e.g. trigger template) that opened the chat, in lowercase | `chatOpen`, `widgetShown` |
 | `clicked_in_trigger` | `string` | Trigger banner name associated with the chat session when the user responded | `userRespond`, `userRespondProduct` |
 | `product_names` | `string[]` | Titles of the products in `product_ids`. In the callback and `event.detail` only, not on the tracked event | `userRespond` |
-| `user_respond_source` | `string` | Trigger component (e.g. trigger template) that opened the chat for this response. Defaults to `'in_chat'` when the response did not originate from a trigger | `clarityRespond`, `clarityRespondProduct`, `clarityRespondButton` |
+| `user_respond_source` | `string` | Trigger component (e.g. trigger template) that opened the chat for this response, in lowercase. Defaults to `'in_chat'` when the response did not originate from a trigger | `clarityRespond`, `clarityRespondProduct`, `clarityRespondButton`, `externalAgentRespond`, `externalAgentRespondFailed` |
 | `component` | `string` | Component identifier. `'chat'` (`'ai_mode'` in AI Mode) for `widgetShown`, `'feedback_survey'` for `surveyShow` | `widgetShown`, `surveyShow` |
 | `component_template` | `string` | Component template version. `'chat_v1'`, `'ai_mode_v1'` or `'feedback_survey_v1'` | `widgetShown`, `surveyShow` |
 | `initial_message` | `string` | Text of the initial assistant message shown in the bubble | `widgetShown` (bubble state) |
@@ -594,8 +594,9 @@ The properties that can appear in the params object of an engagement hook.
 | `current_selection` | `string[]` | Full list of currently selected product IDs after the action | `selectProduct`, `deselectProduct` |
 | `deselect_all` | `boolean` | `true` when multiple products are deselected in a single action | `deselectProduct` |
 | `deselected_products` | `string[]` | IDs of all products removed in a multi-deselect action | `deselectProduct` |
-| `button_content` | `string` | Button identifier. For `buttonClick`: `'Clear Chat'` \| `'Get Help'` \| `'Learn More'` \| `'Give Feedback'` \| `'End Conversation'`. For `productMenuClick`: `'ask follow up'` \| `'find similar'` \| `'go to product page'` | `buttonClick`, `productMenuClick` |
+| `button_content` | `string` | Button identifier. For `buttonClick`: `'Clear Chat'` \| `'Get Help'` \| `'Learn More'` \| `'Give Feedback'` \| `'End Conversation'` \| `'Change Layout'`. For `productMenuClick`: `'ask follow up'` \| `'find similar'` \| `'go to product page'` | `buttonClick`, `productMenuClick` |
 | `set_size_to` | `string` | Target widget size: `'small'` \| `'large'` | `changeSize` |
+| `layout` | `string` | For `button_content` `'Change Layout'`, the layout chosen: `'small'` \| `'side_panel'` \| `'large'` | `buttonClick` |
 | `feedback_target_text` | `string` | The assistant message text that received a thumbs reaction (multiple messages joined by `\n\n`) | `thumbsUp`, `thumbsDown` |
 | `feedback_target_product_ids` | `string[]` | Product IDs from carousels that received the thumbs reaction | `thumbsUp`, `thumbsDown` |
 | `feedback_message` | `string` | Optional text comment submitted alongside a reaction or survey | `thumbsUp`, `thumbsDown`, `feedbackSubmitted` |

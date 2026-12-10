@@ -172,6 +172,9 @@ Click on a suggestion: opens the chat with that suggestion as the first message.
 
 The weblayer still needs `PARAM_parentElement` on the page; the suggestions themselves render into the `container` you pass.
 
+With `PARAM_searchOrchestration` set, the weblayer also provides the functions that route a submitted query to
+your site search or to the agent: see [Search orchestration](07-search-orchestration.md#what-bloomreach-deploys).
+
 ### Quiz embedded
 
 `triggerTemplate: 'quiz_embedded'`. A step-by-step questionnaire (`quizQuestions`: each with options or a

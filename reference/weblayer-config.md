@@ -118,7 +118,7 @@ Controls when the weblayer is allowed to run based on the current time in the `E
 
 ## `triggerTemplate`
 
-Selects the trigger UI template to render. Case-insensitive. What each template looks like, where it renders and what a click does is described in the [Triggers guide](../guides/01-triggers.md).
+Selects the trigger UI template to render. Case-insensitive; analytics report it in lowercase. What each template looks like, where it renders and what a click does is described in the [Triggers guide](../guides/01-triggers.md).
 
 | Value | Description |
 |---|---|
@@ -252,6 +252,8 @@ If an embedded trigger (PDP Embedded, PLP Embedded, Interaction Embedded, Embedd
 | `PARAM_resultsHeaderText` | `string` | Header text shown above the suggestion results list. Defaults to `'ASK CLARITY'`. |
 | `PARAM_minSearchLength` | `number` | Minimum input length to trigger a search. Defaults to `3`. |
 | `PARAM_suggestionsLimit` | `number \| string` | Maximum number of suggestions to display. Accepts a number or numeric string. Values ≤ 0 or non-numeric are ignored (no limit applied). |
+| `PARAM_searchOrchestration` | `string` | npm tag of [`@bloomreach/clarity-utils`](./clarity-utils.md) to load: `latest` for search orchestration version 1, `next` for version 2. When set, the weblayer defines [`window.CLARITY_HELPER`](../guides/07-search-orchestration.md#windowclarity_helper) for your search handler. Unset by default: the weblayer only shows suggestions. |
+| `PARAM_searchOrchestrationMode` | `string` | With `PARAM_searchOrchestration`: `'score'` (default) classifies on the page, as version 1 does; `'api'` asks Bloomreach's classifier service, as version 2 does, and needs the `next` tag. |
 
 ### Quiz Embedded Only
 
@@ -335,7 +337,7 @@ These fields are mapped to `window.CLARITY_CONFIG` when the weblayer initializes
 | `PARAM_initialState` | [`CLARITY_CONFIG.bannerSettings[source].initialState`](./widget-config.md#bannersettings) | Widget initial expand state: `0`–`3`, as a number or a numeric string, or `'Minimized'` for `1`. |
 | `PARAM_placeholderQuestions` | [`CLARITY_CONFIG.bannerSettings[source].initialMessage.placeholderStrings`](./widget-config.md#bannersettings) | Input placeholder strings. Split by `PARAM_arraySplitter`. |
 | `PARAM_showPlaceholderStringsHome` | [`CLARITY_CONFIG.bannerSettings[source].initialMessage.showPlaceholderStringsHome`](./widget-config.md#bannersettings) | Show home screen when no messages exist. |
-| `PARAM_zIndex` | [`CLARITY_CONFIG.bannerSettings[source].ui.zIndex`](./widget-config.md#ui--appearance--behavior) | Overrides `widget.ui.zIndex` when set. |
+| `PARAM_zIndex` | [`CLARITY_CONFIG.bannerSettings[source].ui.zIndex`](./widget-config.md#ui--appearance--behavior) | Overrides `widget.ui.zIndex` when set. `998` by default in most of Bloomreach's weblayer templates. |
 | `PARAM_widgetFont` | [`CLARITY_CONFIG.bannerSettings[source].ui.font`](./widget-config.md#ui--appearance--behavior) | Overrides `widget.ui.font` when set. |
 | `PARAM_clarityBackgroundColor` | [`CLARITY_CONFIG.bannerSettings[source].ui.background`](./widget-config.md#ui--appearance--behavior) | Overrides `widget.ui.background` when set. |
 | `PARAM_bubbleBackgroundColor` | [`CLARITY_CONFIG.bannerSettings[source].ui.bubbleBackgroundColor`](./widget-config.md#ui--appearance--behavior) | Overrides `widget.ui.bubbleBackgroundColor` when set. |

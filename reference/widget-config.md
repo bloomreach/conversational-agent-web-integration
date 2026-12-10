@@ -29,7 +29,7 @@ Both widget templates read it: the **default widget** and **AI Mode**, selected 
 | `defaultCurrency` | `string` | **Yes** | ISO 4217 currency code (e.g. `EUR`, `USD`) or currency symbol. Applied to all product price displays. |
 | `fullMode` | `boolean` | — | If `true`, the widget takes the full page rather than floating as a bubble. |
 | `source` | `string` | — | Banner info string in the format `${banner_id}::${banner_name}`. Set by the weblayer; selects which `bannerSettings` entry to use for context functions and per-source UI overrides. |
-| `parentElement` | `string` | — | CSS selector for a custom parent container. When set, the widget is positioned inside this element instead of `document.body`, and `position: absolute` is removed. |
+| `parentElement` | `string` | — | CSS selector for a custom parent container. When set, the widget is positioned inside this element instead of `document.body`, and `position: absolute` is removed. AI Mode fills this element instead of the screen; see [Mobile AI Mode](../guides/10-mobile-ai-mode.md#2-optional-show-it-inside-a-container). |
 | `suppressInitialMessage` | `boolean` | — | If `true`, neither the welcome message nor the `initialMessage` is sent on load. |
 | `initialState` | `0 \| 1 \| 2 \| 3` | — | Controls how the widget appears on load. See [Initial State](#initial-state) below. |
 
@@ -176,7 +176,7 @@ All colors accept any valid CSS color value.
 | `userFontColor` | `'black'` | Font color of user messages. |
 | `userBackgroundColor` | `'#e1e9fa'` | Background of user message bubbles. |
 | `assistantFontColor` | `'#001f31'` | Font color of Clarity text messages. |
-| `assistantBackgroundColor` | `'transparent'` | Background of Clarity text messages. |
+| `assistantBackgroundColor` | `'transparent'` | Background of Clarity text messages. A Zendesk human agent's messages have their own background; restyle it through `#cocoaas_chat_wrapper .clarity-live-agent-message .clarity-assistant-text-message` (see [styles](./styles.md#clarity-message-wrapper)). |
 | `errorFontColor` | `'#001f31'` | Font color of error messages. |
 | `errorBackgroundColor` | `'#feecf0'` | Background of error messages. |
 
@@ -188,7 +188,7 @@ All colors accept any valid CSS color value.
 | `size` | `'small'` | Starting size when first opened: `'small'` or `'large'`. |
 | `smallSizeWidth` | `'470px'` | Widget width in small size. Not applied on mobile. |
 | `largeSizeWidth` | `'760px'` | Widget width in large size. Not applied on mobile. |
-| `zIndex` | `999999` | CSS `z-index` for the widget container. |
+| `zIndex` | `999999` | CSS `z-index` for the widget container. With a weblayer it comes from [`PARAM_zIndex`](./weblayer-config.md#widget--clarity-widget-settings), usually `998`. |
 | `font` | `'Inter, Arial, Helvetica, sans-serif'` | Font family for all widget text. |
 | `messagesAtTop` | `false` | If `true`, new messages appear from the top rather than the bottom. |
 | `verticalPrompts` | desktop `true`, mobile `false` | If `true`, prompt/suggestion buttons stack vertically. Unset, the prompts in the chat flow stack on desktop and run horizontally on mobile; the fixed bottom bar runs horizontally unless this is `true`. |
@@ -232,7 +232,8 @@ All colors accept any valid CSS color value.
 | `enableAgentName` | — | Show the agent's name in brackets after the assistant name in the header. |
 | `showQRInChat` | — | Show Quick Reply buttons inline in the chat flow (older behavior). Also moves the AI-generated questions of a thumbnail response (one product returned) into the chat flow, after the Show more / Compare prompts; as in the fixed bottom bar, they replace that response's Quick Replies. The questions shown after "Ask follow up" on a product card stay in the fixed bottom bar either way. |
 | `showContextStateChange` | — | Show a "Page context updated" banner in the chat flow (same style as the external-agent connect banner) whenever the page context sent to the agent changes its `currentItemIds`/`currentItemId`. The very first context never triggers the banner — only a change relative to a prior one does. When off (default), no banner is shown. |
-| `showPDPEnterQuestions` | — | When enabled, the widget announces the PDP it lands on while the chat is open: on init, on chat open and on an SPA route change (`history.pushState`/`replaceState`/`popstate`), if `getContext().currentItemId` differs from the last context sent to the backend, it sends the updated context and announces the product view, and the agent replies with that product's questions as quick replies (rendered with the same "Now viewing product {product_title}" banner as a click). After a route change the widget waits up to 3 s for `getContext().currentItemId` to change, so a `getContext` that reads the product off the DOM has time to see the new page. Only for a chat that already exists in the database, so a shopper who never engaged does not get a chat created; skipped when the chat is opened by a trigger that sends a message at the same time, and when the in-widget click that navigated there already announced the product. Only one announce runs at a time; a trigger that arrives while one is in flight (init and `open_chat` on the same page) is ignored. Covers the widget's open button and `CLARITY.call('open_chat')`; opening the `mobile_pdp` sheet by swipe or drag does not trigger it. |
+| `showPDPEnterQuestions` | — | When enabled, the widget announces the PDP it lands on while the chat is open: on init, on chat open and on an SPA route change (`history.pushState`/`replaceState`/`popstate`), if `getContext().currentItemId` differs from the last context sent to the backend, it sends the updated context and announces the product view, and the agent replies with that product's questions as quick replies (rendered with the same "Now viewing product {product_title}" banner as a click). After a route change the widget waits up to `pdpEnterQuestionsTimeout` for a `getContext().currentItemId` that is set and differs from the last one sent, so a `getContext` that reads the product off the DOM can leave `currentItemId` out until the page has rendered the product. Only for a chat that already exists in the database, so a shopper who never engaged does not get a chat created; skipped when the chat is opened by a trigger that sends a message at the same time, and when the in-widget click that navigated there already announced the product. Only one announce runs at a time; a trigger that arrives while one is in flight (init and `open_chat` on the same page) is ignored. Covers the widget's open button and `CLARITY.call('open_chat')`; opening the `mobile_pdp` sheet by swipe or drag does not trigger it. |
+| `pdpEnterQuestionsTimeout` | `3000` | With `showPDPEnterQuestions`, how many milliseconds the widget waits after an SPA route change for `getContext()` to report the new product. |
 | `showCompareButtonInChat` | — | When enabled, renders the "Compare" prompt inline in the chat flow instead of in the fixed bottom bar — appended to the trailing Quick Reply message when one is shown, or as a standalone prompt right after the last response otherwise. Independent of `showQRInChat`. Shown only when the last response contains a multi-item carousel; see `hideCompareButton` to suppress it everywhere. |
 | `hideCompareButton` | — | When enabled, suppresses the "Compare" prompt button entirely, in both the chat flow and the fixed bottom bar. |
 | `showViewMoreInChat` | — | When enabled, renders the "Show more" prompt inline in the chat flow (alongside the Compare button, using the same placement rule) instead of in the fixed bottom bar. Independent of `showQRInChat`. Shown under the same conditions as the fixed-bottom variant: the most recent assistant response includes a carousel and either the response offers more results or `alwaysShowViewMore` is set. |
@@ -255,7 +256,7 @@ All colors accept any valid CSS color value.
 | `enableCheckOut` | — | Show a PayPal-branded checkout button in the mini PDP (below the variant options/questions) instead of the "Add to cart" button. The button shows the fixed PayPal wordmark plus a localized "Buy Now" label, and clicking it opens the built-in PayPal checkout flow (`clarity-paypal-widget`) for the selected variant. The PayPal credentials are configured on your agent by Bloomreach: hand your Bloomreach contact the PayPal app's client id and secret, whether it is a sandbox or a live app, and the storefront domains that may start a checkout (the client token is bound to them). Takes precedence over the mini-PDP add-to-cart button when enabled, unless [`ui.fn.showCheckoutButton`](../guides/03-customize-components.md#fnshowcheckoutbutton) returns `false`. |
 | `paypalProductIdPrefix` | — | Prefix every PayPal checkout `item_id` must carry. Any item id that does not already start with it gets it prepended before the mini-PDP Buy now button hands it to PayPal. |
 | `mobileMiniPDPOverlay` | — | When the mini PDP opens inside the chat panel on mobile, display it as a fixed overlay panel (slides up from 30% of the screen) instead of replacing the chat view. Includes a drag handle to dismiss. |
-| `showBackdrop` | — | Show a semi-transparent backdrop behind the widget when it is open. Clicking the backdrop closes the widget. Always active when using the `mobile_pdp` template. |
+| `showBackdrop` | — | Show a semi-transparent backdrop behind the widget when it is open. Clicking the backdrop closes the widget. Always active when using the `mobile_pdp` template; ignored in the desktop side panel. |
 
 ### Template System
 
@@ -297,11 +298,10 @@ the page's content stays where it is and `<html>` gets a margin as wide as the p
 For the end-to-end integration (weblayer settings plus the host-page work), see the
 [Desktop AI Mode setup guide](../guides/05-side-panel.md).
 
-Once `desktopTemplate` is set, the widget is treated as if a `parentElement`/`fullMode` were
-configured — it resolves desktop `ui` config (and mounts the side panel) regardless of the actual
-viewport width, so it is not automatically skipped on narrow/mobile screens. It also flips the default
-of [`fn.hideSearchResultCarousels`](#function-overrides) to `true`, since a side panel next to the
-page's own grid is expected to hand search results to that grid.
+The side panel is desktop only: on a viewport 600px wide or narrower, `desktopTemplate` and
+`desktopTemplateOptions` are ignored and the widget is the full-screen mobile widget. On a wider viewport, while the shopper uses the side panel, `desktopTemplate` makes the widget behave as if a
+`parentElement` were configured. It also flips the default of [`fn.hideSearchResultCarousels`](#function-overrides) to `true`,
+since a side panel next to the page's own grid is expected to hand search results to that grid.
 
 The panel starts collapsed to `width: 0` and only opens (animating to its configured width) while the
 chat is actually open (`opened`/`maximized` widget state); it collapses back when closed, minimized, or
@@ -326,6 +326,20 @@ desktopTemplateOptions?: {
 | `minWidth` | `'360px'` | Minimum width, also the lower clamp while drag-resizing. |
 | `maxWidth` | `'80vw'` | Maximum width, also the upper clamp while drag-resizing. `vw`, not `%` — the panel's containing block shrink-wraps around the panel itself, so a `%` value would resolve against a circular basis. |
 | `useMargin` | `false` | `true`: the panel is `position: fixed` on its edge and, while it is open, `<html>` gets a margin as wide as the panel; the page's content is not moved and `window` keeps scrolling. See [With `useMargin`](../guides/05-side-panel.md#with-usemargin). |
+
+#### Switching layouts
+
+With `desktopTemplate: 'ai_mode'`, the header shows a layout switch in place of the expand/collapse button:
+small view, side panel and large view. The small and large views are the floating widget in its two sizes;
+with `hideExpansion` or `customizedWidgetSize`, it offers only the size set by `ui.size`.
+A shopper starts in the side panel. Whether they use the side panel or the floating widget is stored in the
+browser (`localStorage`) and kept across page loads while `desktopTemplate` is set; unset it and every shopper
+gets the floating widget. The size follows the expand/collapse button's rules: a page load with the chat
+open shows the floating widget small.
+
+The default of `fn.hideSearchResultCarousels` follows `desktopTemplate`, whichever layout the shopper picks.
+Each click fires [`buttonClick`](./hooks.md#buttonclick) with `button_content: 'Change Layout'` and `layout`,
+the option chosen: `'small'`, `'side_panel'` or `'large'`.
 
 ### Product List Display
 
@@ -400,6 +414,11 @@ ui.fn: {
   ) => { newTab?: boolean } | void
   hideSearchResultCarousels?: () => boolean
   isShowingSearchResults?: (a: { resultsId: string }) => boolean
+  sortDimensionValues?: (a: {
+    name: string
+    values: unknown[]
+    product: AssistantCarouselMessageDataItem
+  }) => unknown[] | void
 }
 ```
 
@@ -412,6 +431,7 @@ ui.fn: {
 - `getLinkOptions` — when set, called synchronously right before a link in a response opens: a text link, a product card / product-card menu / mini-PDP go-to-PDP click, or AI Mode's quick-view button. A returned `newTab` (`true` / `false`) wins over `openPdpInNewTab`; returning nothing, an object without `newTab`, or throwing falls back to it. Not called when `goToProductPage` takes the navigation over (default widget only; AI Mode does not use it), for `.pdf` text links in the default widget (in-chat PDF viewer; AI Mode has none, so its `.pdf` links do go through it), for header links, or for the buttons and carousel links in an external agent's attachments (text links in an external agent's message do go through it). See [Customize components](../guides/03-customize-components.md#fngetlinkoptions).
 - `hideSearchResultCarousels` — return `true` to hand plain search result batches (`result_source: 'SEARCH'`) to the host instead of rendering them: the widget draws one "View products" link per answer in place of their carousels, which hands that answer's batches to the host again, shows no Compare button for them, does not count them towards the unread badge on the collapsed widget, and pushes them to [`hooks.searchedProducts`](./hooks.md#searchedproducts) (both live and when replaying chat history). Return `false` to render them in the chat. Unset, throwing, or returning anything but a boolean means `true` when [`desktopTemplate`](#desktop-ai-mode-side-panel) is `'ai_mode'` and `false` otherwise. `SIMILAR_PRODUCTS` and `SEARCH_AND_SIMILAR_PRODUCTS` batches are not affected and stay in the chat (see `hideSimilarCarouselPrompts` to drop their prompt buttons). It is called synchronously, once per search result batch when the batch first shows up, and that answer sticks for the batch until the page reloads, across single-page-app navigations and `source` switches. See [Customize components](../guides/03-customize-components.md#fnhidesearchresultcarousels).
 - `isShowingSearchResults` — return `true` when the page currently shows the handed-off batch `resultsId` (its [`results_id`](./hooks.md#searchedproducts)); a "View products" link reads "Currently viewing" while it returns `true` for every batch the link stands for. Anything else, a throw included, shows the link. Called synchronously on every render of the link and again after each hand-off and single-page-app route change, so keep it cheap. See [Customize components](../guides/03-customize-components.md#fnisshowingsearchresults).
+- `sortDimensionValues` — when set, called synchronously on every render of a variant dimension in the mini PDP or a product card's variant selector, with the dimension's `name`, its `values` in the widget's order, and the `product`. The returned array is shown in that order; anything else, a throw or a Promise keeps the widget's order. See [Customize components](../guides/03-customize-components.md#fnsortdimensionvalues).
 
 ### `ui.translation`
 
