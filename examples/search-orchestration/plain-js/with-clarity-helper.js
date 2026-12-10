@@ -8,7 +8,7 @@ searchInput.addEventListener('focus', () => window.CLARITY_HELPER?.onFocus?.())
 
 // call this where your page handles a submitted search
 export const onSearchSubmit = async (query) => {
-  // the Helper Tag is not on the page: search as before
+  // search orchestration is not running for this shopper: search as before
   if (!window.CLARITY_HELPER) return runSiteSearch(query)
 
   // started together, so a keyword search does not wait for the classification first

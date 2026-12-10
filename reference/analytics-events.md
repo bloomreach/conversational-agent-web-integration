@@ -33,7 +33,7 @@ Tracked under the `action` the open came with: `'expand_from_minimized'` (the ba
 | `chat_config` | `object` — config snapshot (sensitive keys excluded) | `chatOpen` |
 | `button_text?` | `string` | `chatOpen` |
 | `chat_opened_from_trigger?` | `string` — trigger banner name | `chatOpen` |
-| `chat_opened_from_trigger_component?` | `string` — trigger component | `chatOpen` |
+| `chat_opened_from_trigger_component?` | `string` — trigger component, in lowercase | `chatOpen` |
 
 ### `chat_closed`
 
@@ -43,7 +43,7 @@ Tracked as `action: 'minimize_from_open'` when the shopper minimizes the chat wi
 |---|---|---|
 | `agent_id` | `string` | `chatClosed` |
 | `conversation_state` | `string` (see `chat_open`) | `chatClosed` |
-| `chat_widget_size` | `'large'` \| `'small'` \| `'full_screen'` \| `'half_screen'` | `chatClosed` |
+| `chat_widget_size` | `'large'` \| `'small'` \| `'full_screen'` \| `'half_screen'` \| `'side_panel'` | `chatClosed` |
 | `chat_config` | `object` | `chatClosed` |
 
 ### `show`
@@ -142,11 +142,11 @@ Sub-event fired once per product alongside `user_respond`.
 | `traffic_type?` | `string` — backend-reported LLM traffic type reported by the backend | `clarityRespond` |
 | `total_token_count?` | `number` — backend-reported total LLM token count reported by the backend | `clarityRespond` |
 | `llm_call_count?` | `number` — backend-reported number of LLM calls reported by the backend | `clarityRespond` |
-| `user_respond_source` | `string` — trigger component that opened the chat; `'in_chat'` when not from a trigger | `clarityRespond` |
+| `user_respond_source` | `string` — trigger component that opened the chat, in lowercase (`'search_suggestion'`, `'pdp_embedded'`, …); `'in_chat'` when not from a trigger | `clarityRespond` |
 
 > The hook's `carousel_product_ids`, `prompts` and `qrs` are not tracked.
 
-> The trigger context behind `user_respond_source` is kept across `user_respond` and released by the turn's terminal hook: `clarity_respond`, `clarity_error` or `clarity_warning`, whichever comes first.
+> The trigger context behind `user_respond_source` is kept across `user_respond` and released by the turn's terminal hook: `clarity_respond`, `external_agent_respond`, `external_agent_respond_failed`, `clarity_error` or `clarity_warning`, whichever comes first.
 
 ### `clarity_respond_product`
 
@@ -223,6 +223,7 @@ Sub-event fired once per suggested button alongside `clarity_respond`.
 | `latency?` | `number` — ms, only when the reply answered a request the widget timed | `externalAgentRespond` |
 | `received_at?` | `string` — ISO, when the backend received an asynchronously-delivered reply | `externalAgentRespond` |
 | `delay_ms?` | `number` — ms between `received_at` and the reply being shown | `externalAgentRespond` |
+| `user_respond_source` | `string` (see `clarity_respond`) — set on the first reply after the trigger's message, or on `external_agent_respond_failed` when that reply failed; a helpdesk reply delivered later is not tied to one message | `externalAgentRespond` |
 
 The agent's text and attachments (`message`, `response_json`) reach the [`externalAgentRespond`](./hooks.md#externalagentrespond) hook but are not tracked, since they can hold the shopper's personal data.
 
@@ -244,6 +245,16 @@ clock and can skew; `received_at` is the server's own value.
 | `error_message` | `string` — the processing step that failed and the error type | `externalAgentRespondFailed` |
 | `external_conversation_id` | `string` | `externalAgentRespondFailed` |
 | `received_at` | `string` — ISO, when the backend stored the failure | `externalAgentRespondFailed` |
+| `user_respond_source` | `string` (see `external_agent_respond`) | `externalAgentRespondFailed` |
+
+### `search_response`
+
+An agent answered a message that came from your search bar: a query routed to the chat by [search orchestration](../guides/07-search-orchestration.md), or a clicked search suggestion. Sent by the weblayer, not by a hook, together with the `clarity_respond` or `external_agent_respond` whose `user_respond_source` names that entry point.
+
+| Field | Type / Values |
+|---|---|
+| `type` | `'typed'` (a submitted search-bar query) \| `'suggest'` (a clicked search suggestion) |
+| `agent` | `'clarity'` (the Conversational Agent answered, `clarity_respond`) \| `'external'` (your customer-service agent answered, `external_agent_respond`) |
 
 ### `url_click`
 
@@ -383,8 +394,9 @@ Fired the moment the user clicks an action in a product menu, alongside the down
 | `conversation_state` | `string` (see `chat_open`) | `buttonClick` |
 | `chat_widget_size` | `string` (see `chat_closed`) | `buttonClick` |
 | `chat_config` | `object` | `buttonClick` |
-| `button_content` | `'Clear Chat'` \| `'Get Help'` \| `'Learn More'` \| `'Give Feedback'` \| `'End Conversation'` | `buttonClick` |
+| `button_content` | `'Clear Chat'` \| `'Get Help'` \| `'Learn More'` \| `'Give Feedback'` \| `'End Conversation'` \| `'Change Layout'` | `buttonClick` |
 | `url?` | `string` | `buttonClick` |
+| `layout?` | `'small'` \| `'side_panel'` \| `'large'` — for `'Change Layout'`, the layout chosen | `buttonClick` |
 
 ### `change_size`
 
@@ -518,6 +530,39 @@ v2.0 only.
 | `location` | `string` — e.g. `'FE:user_passive'` | `error` |
 | `message` | `string` — error description | `error` |
 | `interaction` | `boolean` — always `true` | `error` |
+
+### `load_failed`
+
+A trigger or the widget did not load, and the shopper sees nothing from it. Sent by the weblayer and by the
+Conversational Agent tags in your Engagement project, not by a hook. When a tag sends it, most default attributes
+are missing; a Trigger Tag sets `banner_id` and `banner_name` to its own.
+
+| Field | Type / Values |
+|---|---|
+| `type` | `string` — for example `'page_type_failed'` (the page is not the page type the tag is for; sent on every other page the tag runs on), `'parent_element_not_found'` (the [`PARAM_parentElement`](./weblayer-config.md#shared-all-templates) container was not on the page in time), `'product_ids_failed'` (no product ids could be read from the page), `'item_not_found'` (the product lookup failed) |
+| `message` | `string` — details |
+| `interaction` | `boolean` — always `false` |
+
+### `unexpected`
+
+Something went wrong inside a trigger or the weblayer. Not sent by a hook.
+
+| Field | Type / Values |
+|---|---|
+| `type` | `string` — for example `'multiple_show_events'` (one trigger showed more than once on the same page view) |
+| `message` | `string` — details; for `'multiple_show_events'`, how many times it had shown before |
+| `interaction` | `boolean` — always `false` |
+
+### `search_orchestrator`
+
+A submitted search query was classified by [`window.CLARITY_HELPER.isSearch`](../guides/07-search-orchestration.md#windowclarity_helper). Sent by the search suggestion weblayer, not by a hook. When you [call the library yourself](../guides/07-search-orchestration.md#using-the-library-in-your-own-code), your own code sends it, with only `search_string` and `is_conversational`.
+
+| Field | Type / Values |
+|---|---|
+| `search_string` | `string` — the query as submitted |
+| `is_conversational` | `boolean` — `true` when the query goes to the agent |
+| `fallback?` | `'library_unavailable'` \| `'timeout'` — the classifier library was not available or failed; `'chat_unavailable'` — the chat widget could not be loaded. The query was answered as a keyword search |
+| `interaction` | `boolean` — always `true` |
 
 ---
 

@@ -2,8 +2,8 @@
 
 The query classifier behind [search orchestration](../guides/07-search-orchestration.md): a small, dependency-free
 library that decides whether a search query is a keyword search or should go to the Conversational Agent, either
-on the page without a network call or, in [`api` mode](#api), with Bloomreach's classifier service. The Helper
-Tag deployed by Bloomreach wraps it as `window.CLARITY_HELPER.isSearch`; this page documents the library itself,
+on the page without a network call or, in [`api` mode](#api), with Bloomreach's classifier service. The search
+suggestion weblayer deployed by Bloomreach wraps it as `window.CLARITY_HELPER.isSearch`; this page documents the library itself,
 for integrations that call it directly.
 
 - npm: [`@bloomreach/clarity-utils`](https://www.npmjs.com/package/@bloomreach/clarity-utils)
@@ -139,6 +139,6 @@ waits longer than that. Pair it with [`warmUp()`](#warmupconfig) on search input
 
 ## Tracking the decision
 
-The library does not track anything. The Helper Tag records each decision as a `search_orchestrator` event
+The library does not track anything. `window.CLARITY_HELPER.isSearch` records each decision as a `search_orchestrator` event
 (`search_string`, `is_conversational`) through the Engagement SDK; do the same when you call the library
 directly and want the routing in the Ask Me Anything dashboard.

@@ -7,7 +7,7 @@
 import { clarityUtils } from '@bloomreach/clarity-utils'
 
 // from your Bloomreach contact
-const ORCHESTRATOR_WEBLAYER_ID = '<the orchestrator weblayer id>'
+const SEARCH_WEBLAYER_ID = '<the search suggestion weblayer id>'
 
 // version 1 (npm tag latest): { mode: 'score', locale: 'en-us' }
 // version 2 (npm tag next): { mode: 'api', classifierUrl, agentId }, values from your Bloomreach contact
@@ -17,13 +17,13 @@ searchInput.addEventListener('focus', () => clarityUtils.warmUp?.())
 
 // triggerComponent labels the opening in analytics
 const openChatWithQuery = async (query) => {
-  const opening = { triggerComponent: 'search' }
-  await window.CLARITY.call('show_badge', opening, ORCHESTRATOR_WEBLAYER_ID)
-  await window.CLARITY.call('open_chat', opening, ORCHESTRATOR_WEBLAYER_ID)
+  const opening = { triggerComponent: 'search_orchestrator' }
+  await window.CLARITY.call('show_badge', opening, SEARCH_WEBLAYER_ID)
+  await window.CLARITY.call('open_chat', opening, SEARCH_WEBLAYER_ID)
   await window.CLARITY.call(
     'user_send_message',
     { input: query, type: 'text', force: true, ...opening },
-    ORCHESTRATOR_WEBLAYER_ID
+    SEARCH_WEBLAYER_ID
   )
 }
 

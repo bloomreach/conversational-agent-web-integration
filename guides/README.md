@@ -18,6 +18,8 @@ action, hook and class — when a guide and a reference page disagree, the refer
 6. [Context-aware pricing](06-context-aware-pricing.md)
 7. [Search orchestration (Ask Me Anything search)](07-search-orchestration.md)
 8. [Customer service hand-over: Zendesk](08-customer-service-zendesk.md)
+9. [UX readiness checklist](09-ux-readiness-checklist.md)
+10. [Mobile AI Mode](10-mobile-ai-mode.md)
 
 ---
 
@@ -122,6 +124,8 @@ Analytics tracking to Engagement is done by the weblayer, so a standalone page h
 | Show each shopper the prices that apply to them | [Chapter 6 — Context-aware pricing](06-context-aware-pricing.md) |
 | Route queries from your search bar to the agent | [Chapter 7 — Search orchestration](07-search-orchestration.md) |
 | Hand conversations over to your Zendesk agents | [Chapter 8 — Customer service hand-over](08-customer-service-zendesk.md) |
+| Test the integration on your site before launch and after releases | [Chapter 9 — UX readiness checklist](09-ux-readiness-checklist.md) |
+| Set up the full-screen AI Mode page for phones | [Chapter 10 — Mobile AI Mode](10-mobile-ai-mode.md) |
 | Open the chat, send a message or switch configuration from page code | [`runtime-api.md`](../reference/runtime-api.md) |
 
 ---

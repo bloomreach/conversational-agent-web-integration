@@ -74,7 +74,7 @@ Each event links to its params in [`hooks.md`](../reference/hooks.md).
 | [`Clarity:chatClosed`](../reference/hooks.md#chatclosed) | The shopper minimizes the chat | |
 | [`Clarity:badgeHidden`](../reference/hooks.md#badgehidden) | The shopper closes the widget entirely | |
 | [`Clarity:initialMessageBubbleHidden`](../reference/hooks.md#initialmessagebubblehidden) | The shopper dismisses the initial message bubble | |
-| [`Clarity:changeSize`](../reference/hooks.md#changesize) | The shopper switches between small and large | Adapt your layout to the large widget |
+| [`Clarity:changeSize`](../reference/hooks.md#changesize) | The shopper clicks the expand/collapse button | Adapt your layout to the large widget |
 | [`Clarity:reloadStarted`](../reference/hooks.md#reloadstarted), [`Clarity:reloaded`](../reference/hooks.md#reloaded) | The chat is cleared and reloads | Reset what you derived from the conversation |
 | `ClarityState:widgetState` | The widget is hidden, minimized, opened or maximized; `event.detail.state` says which | Keep your page's layout in step with the widget, as the [side panel](05-side-panel.md) does |
 

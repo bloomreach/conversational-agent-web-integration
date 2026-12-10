@@ -23,9 +23,10 @@ The Conversational agent is a shopping assistant built for product discovery and
 
 Everything happens inside the Conversational agent chat window, with no redirect to another page. The shopper sees these status messages:
 
-- **Connecting you to a live agent**: Zendesk passed control to a human, and a human can now answer.
-- **Connected to a live agent**: the human sent their first message. A message sent by one of your [messaging triggers](#38-show-the-estimated-wait-time-optional) also appears in the chat, but it doesn't count as the human's first message.
-- **The Live Agent session has ended**: the session ended on the Zendesk side, and the shopper is back with the Conversational agent.
+- **Connecting you to a live agent**: Zendesk passed control to a human, and a human can now answer. The message of your [estimated wait time trigger](#38-show-the-estimated-wait-time) replaces this text when it arrives.
+- **Sarah joined the chat · 9:43**: the human agent sent their first message. The name is the agent's name in Zendesk, and their name and profile photo from Zendesk appear with their messages. When another agent takes over the conversation, another such line appears.
+- **Sarah left the chat · 9:58**: the session ended on the Zendesk side, and the shopper is back with the Conversational agent.
+- **The Live Agent session has ended · 9:58**: the shopper ended the session, or it ended on the Zendesk side before a human agent replied.
 
 During a live session, every message the shopper types goes straight to Zendesk and doesn't pass through the Conversational agent.
 
@@ -144,12 +145,12 @@ Send the **client ID** and **client secret** to Bloomreach.
 
 ### 3.4 Return control to your AI agent
 
-When the human agent is done, control must return to your AI agent. The Conversational agent's live phase ends when Sunshine reports that the Agent Workspace released the conversation (**Release control**, see [3.5](#35-configure-messaging-settings)). The shopper then sees **The Live Agent session has ended**, and their next message routed to Zendesk goes to your AI agent:
+When the human agent is done, control must return to your AI agent. The Conversational agent's live phase ends when Sunshine reports that the Agent Workspace released the conversation (**Release control**, see [3.5](#35-configure-messaging-settings)). The shopper is then back with the Conversational agent, and their next message routed to Zendesk goes to your AI agent:
 
 - **With one conversation per customer:** in the same Sunshine conversation, as a new session and a new ticket in the AI agent's queue.
 - **With one conversation per live phase:** in a new conversation and a new ticket.
 
-Until the release, the widget keeps showing **Connected to a live agent**, and every message the shopper sends lands in the human agent's ticket, even after the ticket is solved.
+Until the release, the chat stays in the live session, and every message the shopper sends lands in the human agent's ticket, even after the ticket is solved.
 
 #### How the messaging session ends
 
@@ -182,7 +183,7 @@ With the trigger in place, the session ends within seconds of the solve, and the
 
 Two account settings decide whether an ending on the Zendesk side reaches the shopper. To find them, go to **Messaging** and click **Manage settings**.
 
-- **Turn on Agents can end messaging sessions at any time** (under **Advanced > Ending sessions**). If this setting is off, the ticket still marks the session as ended, but the Agent Workspace doesn't release the conversation, and nothing reaches the Conversational agent. The widget keeps showing **Connected to a live agent**, and every later message from that shopper bypasses the Conversational agent and goes to your Zendesk AI agent. For background, see [Allowing end users to end messaging sessions](https://support.zendesk.com/hc/en-us/articles/10046732687770-Allowing-end-users-to-end-messaging-sessions). The agent-side setting doesn't require Multi-Conversations.
+- **Turn on Agents can end messaging sessions at any time** (under **Advanced > Ending sessions**). If this setting is off, the ticket still marks the session as ended, but the Agent Workspace doesn't release the conversation, and nothing reaches the Conversational agent. The chat stays in the live session, and every later message from that shopper bypasses the Conversational agent and goes to your Zendesk AI agent. For background, see [Allowing end users to end messaging sessions](https://support.zendesk.com/hc/en-us/articles/10046732687770-Allowing-end-users-to-end-messaging-sessions). The agent-side setting doesn't require Multi-Conversations.
 - **Set Conversation control to Release control.** With **Release control**, the shopper's next message goes to the channel's default responder, which is your AI agent. With **Pass control**, the ending hands the conversation to the Agent Workspace's next switchboard integration, which opens a new ticket and doesn't answer the shopper. **Pass control** isn't supported.
 
 Optionally, for tickets the agent never solves, use **Capacity release** on the same settings page. It marks a conversation inactive after 3 to 15 minutes without a message from the shopper (10 by default). If you also select **End messaging session after conversation becomes inactive**, this also ends the session.
@@ -198,13 +199,17 @@ With one conversation per customer, a second conversation for the same customer 
 
 If either case applies, enable Multi-Conversations with one conversation per customer too. Otherwise, those customers get the same error on every message routed to Zendesk.
 
-### 3.7 Prepare your AI agent's dialogue
+To turn it on, go to the **Messaging** settings page from [3.5](#35-configure-messaging-settings) and open **Multi-conversations**. The page names only the Web Widget and mobile SDKs, but the setting also covers the conversations the Conversational agent opens.
 
-The hand-over goes to the bot you configured on the channel. If that bot collects details with a form before escalating, read [How form answers reach the ticket](#how-form-answers-reach-the-ticket). The widget answers forms differently from Zendesk's own Web Messenger, and the dialogue needs one extra action to read the answers.
+### 3.7 Set up your AI agent
 
-### 3.8 Show the estimated wait time (optional)
+The hand-over goes to the AI agent that's the default responder. To make your AI agent the default, go to **AI > AI agents > AI agents**, open the agent's row actions (**⋮**), and click **Set AI agents as default for all channels**. The list then marks the agent **Default**.
 
-Zendesk's wait-time banner ("An agent will join you in …", "… waiting ahead of you") appears only in Zendesk's own Web Widget and SDKs. To show the estimated wait in the Conversational agent chat, send it as a message with a messaging trigger.
+If your AI agent collects details with a form before escalating, read [How form answers reach the ticket](#how-form-answers-reach-the-ticket). The widget answers forms differently from Zendesk's own Web Messenger, and the dialogue needs one extra action to read the answers.
+
+### 3.8 Show the estimated wait time
+
+Zendesk's wait-time banner ("An agent will join you in …", "… waiting ahead of you") appears only in Zendesk's own Web Widget and SDKs, so shoppers in the Conversational agent chat don't see it. Send the estimated wait to them as a message with a messaging trigger. The chat shows that message in place of **Connecting you to a live agent**.
 
 In Admin Center, go to **Objects and rules > Business rules > Messaging triggers** and create a trigger as described in [Using triggers to display estimated wait time in messaging conversations](https://support.zendesk.com/hc/en-us/articles/8009787999514-Using-triggers-to-display-estimated-wait-time-in-messaging-conversations):
 
@@ -245,7 +250,7 @@ Your bot or human agents can send several kinds of messages from Zendesk, but on
 | `image` | An image. Any caption appears as a separate message. |
 | `file` | A download link. |
 | `carousel` | A horizontally scrollable group of cards, each with an image, title, description, and buttons. |
-| `form` | A form card with text, email, and select inputs and a **Send** button. Every field must be filled in, and email fields need a valid address. With `blockChatInput`, the widget's own input is disabled until the form is answered. A form with any other field type, or with a field that has no name or label, isn't shown. Only its text arrives, if it has any. |
+| `form` | A form card with text, email, and select inputs and a **Send** button. Every field must be filled in, and email fields need a valid address. The shopper can still type in the chat input while the form is open, even if the form sets `blockChatInput`. A form with any other field type, or with a field that has no name or label, isn't shown. Only its text arrives, if it has any. |
 | `list`, `location`, `formResponse`, `template` | **Nothing.** |
 
 Buttons attached to a message are filtered too:
@@ -265,7 +270,7 @@ Carousel card buttons support only links, never quick replies. This is a limit o
 
 Zendesk AI agents use a `form` to collect details before escalating. The typical case is a *Name + Email* form before the hand-off to a human, but the widget handles every form the same way.
 
-On the Zendesk side (AI agents - Advanced), a form is a **structured message template** of type **Forms** (**Settings > CRM integration > Templates**). A dialogue sends it with these blocks, in this order:
+On the Zendesk side (AI agents - Advanced), a form is a **structured message template** of type **Forms** (**Launch > CRM Integration > Templates**). A dialogue sends it with these blocks, in this order:
 
 1. An **AI agent message** block that holds the template shorthand (`%{{template:TemplateName}}%`).
 2. A **Customer message** block set to **Free text written**.
@@ -402,7 +407,7 @@ Every symptom below shows in the widget or in Zendesk, and you can check most ca
 | The webhook's delivery log shows `401 {"error":"invalid api key"}`. | The `x-api-key` header doesn't match the secret Bloomreach has, or the target URL isn't the one Bloomreach gave you. A wrong secret, a URL for another project or agent, and an invalid configuration on the Bloomreach side all return this exact response. A malformed URL returns `400` or `404`. | Compare the header with the secret you sent. After a rotation, check that you followed the order in [section 6](#6-rotate-the-webhook-secret). If both match, ask Bloomreach to check the configuration. Only Bloomreach's logs show which of the three causes applies. |
 | Shoppers' messages arrive in Zendesk, but nothing comes back. | The webhook is missing, turned off, or not subscribed to the three events in [3.2](#32-create-the-webhook). | Check the integration's webhook and its event subscriptions. If they're correct, ask Bloomreach. The cause then shows only in Bloomreach's logs. |
 | After the shopper ends a live chat, their next hand-off goes straight back to the human instead of the AI agent. | The key is integration-scoped ([3.1](#31-create-an-app-scoped-conversations-api-key)). Or the agent's messaging session is still open, because no OAuth client is configured ([Known limits](#7-known-limits)), the client lacks `tickets:read` or `tickets:write`, or the trigger in [3.4](#34-return-control-to-your-ai-agent) is missing. With one conversation per customer, the shopper might also have ended the chat while still connecting, before any human reply. In that case, the ticket is left open on purpose ([When the shopper ends the chat](#when-the-shopper-ends-the-chat)). | Check where the key was created, the client's scopes ([3.3](#33-add-a-support-api-oauth-client-optional)), and the trigger. If the shopper ended the chat after a human reply and the ticket is still open, a ticket field that your account requires before a solve might have blocked it. Ask Bloomreach: only Bloomreach's logs show the refusal. |
-| The agent ended the session or solved the ticket, but the widget still shows **Connected to a live agent**. | **Agents can end messaging sessions at any time** is off, or the trigger in [3.4](#34-return-control-to-your-ai-agent) is missing, so the solve didn't return control. | Fix the setting or add the trigger. Until then, the shopper can only leave with the widget's own end button. |
+| The agent ended the session or solved the ticket, but the chat never shows that the agent left. | **Agents can end messaging sessions at any time** is off, or the trigger in [3.4](#34-return-control-to-your-ai-agent) is missing, so the solve didn't return control. | Fix the setting or add the trigger. Until then, the shopper can only leave with the widget's own end button. |
 | Solving the ticket created a new ticket that nobody answers. | The account uses **Pass control**. | Set **Conversation control** to **Release control** ([3.5](#35-configure-messaging-settings)). |
 | A shopper gets an error on every message routed to Zendesk. | The Sunshine app refuses a second conversation for that user, because Multi-Conversations is off while the mode or your own channels need it. | Enable Multi-Conversations on the Sunshine app ([3.6](#36-enable-multi-conversations-on-the-sunshine-app)), or switch to one conversation per customer. If it's already on, ask Bloomreach. Only Bloomreach's logs show the refusal that Zendesk returns. |
 | The shopper's first message after a hand-off gets only the AI agent's welcome reply, and repeating the message works. | The message reached the conversation before your AI agent took over. Zendesk's conversation log marks it **Not processed**. | Ask Bloomreach to increase the AI agent takeover wait ([section 4](#4-what-to-hand-to-bloomreach)). |
@@ -416,4 +421,4 @@ Every symptom below shows in the widget or in Zendesk, and you can check most ca
 
 ---
 
-[← Chapter 7 — Search orchestration](07-search-orchestration.md) · [Back to Getting Started →](README.md)
+[← Chapter 7 — Search orchestration](07-search-orchestration.md) · [Chapter 9 — UX readiness checklist →](09-ux-readiness-checklist.md)
