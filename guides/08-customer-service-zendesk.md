@@ -49,7 +49,7 @@ With one conversation per live phase, nothing returns to the old conversation. T
 
 Tickets opened through the hand-over have the channel **via Sunshine Conversations API**, not **Messaging**, and start in the AI agent's queue.
 
-Each hand-off includes **a summary of the conversation so far**, so the Zendesk side has context from the start. The summary is stored in the Sunshine conversation's metadata, in the `clarityContext` field, with a `clarityContextUpdatedAt` timestamp. It's capped at about 3,000 bytes: roughly 3,000 Latin characters, and fewer for other scripts. The summary is only useful if your Zendesk flow reads conversation metadata. If it doesn't, the summary has no effect.
+A hand-off includes **a summary of the conversation so far**, so the Zendesk side has context from the start. A hand-off on the shopper's first message has none, because there's nothing before it to summarise. The summary is stored in the Sunshine conversation's metadata, in the `clarityContext` field, with a `clarityContextUpdatedAt` timestamp. It's capped at about 3,000 bytes: roughly 3,000 Latin characters, and fewer for other scripts. The summary is only useful if your Zendesk flow reads conversation metadata. If it doesn't, the summary has no effect.
 
 ### Choose a conversation mode
 

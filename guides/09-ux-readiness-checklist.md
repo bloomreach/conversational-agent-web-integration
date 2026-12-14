@@ -98,11 +98,17 @@ those settings don't cover keeps Bloomreach's default look. The widget renders i
 root, so your site's CSS can still reach it. Menus render directly into `document.body`, outside the widget's
 container. See [Chapter 2](02-style-the-widget.md) for how to write overrides.
 
+For STY-03 and STY-04, use a browser accessibility checker such as the free
+[axe DevTools](https://www.deque.com/axe/devtools/) extension, or the
+[Accessibility Insights for Web](https://accessibilityinsights.io/docs/web/overview/) extension, whose **Tab stops**
+view draws the keyboard path. A checker sees only what is on screen, so open each state before you scan it.
+
 | ID | Check | Why it gets missed | How to test | Tier |
 |---|---|---|---|---|
 | STY-01 | Your site's CSS doesn't change widget elements, including the menus rendered outside the widget | Site rules with higher specificity or `!important` win over the widget's own styles. Menus sit outside `#cocoaas_chat_wrapper`, so plain site rules reach them too | Compare the input, buttons, chips, cards and header menu with the widget's default look; look for changed padding, borders, fonts and icon sizes | Must |
 | STY-02 | Elements outside the color settings still fit your brand | Only the font and colors are configurable. Other elements keep Bloomreach's defaults and can look off-brand next to the customized ones | Open the chat, mini PDP, compare view and feedback survey; list any element still in default colors and decide whether to [override it](02-style-the-widget.md#23-write-overrides-that-win) | Must |
-| STY-03 | Contrast still passes with your colors | Brand color used for chip text or links inside messages, light placeholder text, white text on light brand buttons | Run a contrast check on messages, chips, buttons, links, placeholder text and focus rings | Must |
+| STY-03 | Contrast still passes with your colors | Brand color used for chip text or links inside messages, light placeholder text, white text on light brand buttons | Scan the open chat with an answer that has products, the mini PDP, the header menu and, if you use customer service hand-over, its form. Checkers skip placeholder text, hover states and focus outlines: check those by hand, 4.5:1 for text and 3:1 for outlines | Must |
+| STY-04 | Keyboard focus is still visible on every widget control | A site-wide `outline: none !important` rule removes the widget's [keyboard focus outline](../reference/styles.md#keyboard-focus), or an override hides a button | Press Tab through the badge, the open chat, a product card, the header menu and the mini PDP; every stop shows an outline and nothing is skipped | Should |
 
 ---
 
@@ -226,7 +232,7 @@ after every release, and REL-02 to REL-04 when the changelog lists changes that 
 | ID | Check | Why it gets missed | How to test | Tier |
 |---|---|---|---|---|
 | REL-01 | The agent still loads and behaves as before on your production site | A release can change how the widget loads or what it shows, and nobody looks until a shopper complains | On desktop and mobile: the trigger shows on the PDP and PLP, the chat opens, and a message gets an answer with the usual loading state | Must |
-| REL-02 | Your custom styles still apply | Only the classes and variables in [`styles.md`](../reference/styles.md) are a stable contract. Overrides keyed to anything else can stop matching in any release | When the changelog lists style changes, rerun STY-01, STY-02 and LAY-01 on production. Move any override that targets an undocumented class to a documented one | Must |
+| REL-02 | Your custom styles still apply | Only the classes and variables in [`styles.md`](../reference/styles.md) are a stable contract. Overrides keyed to anything else can stop matching in any release | When the changelog lists style changes, rerun STY-01 to STY-04 and LAY-01 on production. Move any override that targets an undocumented class to a documented one | Must |
 | REL-03 | Your custom components and functions still work | A moved configuration field, new hook parameter or changed event field breaks custom cards, add to cart or tracking | When the changelog lists configuration, hook or event changes, rerun CRT-01, CAT-03, CAT-05 and EXP-02 | Must |
 | REL-04 | New default behavior doesn't collide with your setup | Releases can change defaults on live sites, such as the widget size when a trigger opens it, how close and minimize behave when embedded, or when the loading text appears | Read the changelog for new defaults; open the chat on the PDP and PLP on mobile and desktop | Should |
 

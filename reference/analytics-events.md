@@ -37,7 +37,7 @@ Tracked under the `action` the open came with: `'expand_from_minimized'` (the ba
 
 ### `chat_closed`
 
-Tracked as `action: 'minimize_from_open'` when the shopper minimizes the chat with the header button; `'chat_closed'` otherwise.
+Tracked as `action: 'minimize_from_open'` when the shopper minimizes the chat with the header button or Escape; `'chat_closed'` otherwise.
 
 | Field | Type / Values | Hook |
 |---|---|---|
@@ -69,7 +69,7 @@ Fed by `widgetShown` (widget becomes visible) and `surveyShow` (feedback survey 
 
 ### `close`
 
-Tracked under the `action` the close came with: `'close_chat_from_minimized'` (the ✕ on the badge), `'close_chat_from_open_on_mobile'`, `'close_chat_from_trigger'` (`hide_badge` with `log`), or `'minimize_from_open'` (the header button with `ui.skipMinimize`). `'close'` only when it came with none.
+Tracked under the `action` the close came with: `'close_chat_from_minimized'` (the ✕ on the badge), `'close_chat_from_open_on_mobile'`, `'close_chat_from_trigger'` (`hide_badge` with `log`), or `'minimize_from_open'` (the header button or Escape with `ui.skipMinimize`). `'close'` only when it came with none.
 
 | Field | Type / Values | Hook |
 |---|---|---|
