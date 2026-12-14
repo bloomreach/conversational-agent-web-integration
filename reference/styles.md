@@ -78,21 +78,24 @@ When PayPal approves the payment the checkout overlay closes and the chat adds a
 * clarity-initial-message-container
   * clarity-initial-message
     * clarity-initial-message-bg
-    * clarity-initial-message-bubble
+    * clarity-initial-message-bubble (button)
       * clarity-initial-message-text
-      * clarity-initial-message-close-icon
-        * clarity-close-icon
+    * clarity-initial-message-close-icon (button)
+      * clarity-close-icon
   * clarity-initial-message-quick-replies
-    * clarity-initial-message-quick-reply
-* clarity-badge (button)
-  * clarity-badge-logo-container
-    * clarity-badge-logo
-      * clarity-logo or clarity-assistant-icon
-    * clarity-badge-unread-text-count
-  * clarity-badge-text-container
-    * clarity-badge-text
-    * clarity-badge-unread-text-container
-      * clarity-badge-unread-text
+    * clarity-initial-message-quick-reply (button)
+* clarity-badge-container
+  * clarity-badge (button)
+    * clarity-badge-logo-container
+      * clarity-badge-logo
+        * clarity-logo or clarity-assistant-icon
+      * clarity-badge-unread-text-count
+    * clarity-badge-text-container
+      * clarity-badge-text
+      * clarity-badge-unread-text-container
+        * clarity-badge-unread-text
+  * clarity-badge-close-button (button)
+    * clarity-light-close-icon
 
 ### clarity-resizable-chat-wrapper
 
@@ -791,6 +794,20 @@ Available throughout the widget. Two further global style blocks are described i
 * clarity-no-scroll-bar
 * clarity-only-scroll-bar
 * clarity-hover-scroll-bar
+
+---
+
+## Keyboard focus
+
+While the shopper navigates with the keyboard or a screen reader (after Tab or Escape, or once a screen reader
+activates a control, until the next click or tap), `clarity-content` carries the `data-clarity-keyboard` attribute,
+and the focused button, link, message or product card shows a 2px `#002840` outline (white on the dark buttons,
+`#2ea0ca` on the satisfaction-survey stars). To change its colour, set `outline-color` on
+`#cocoaas_chat_wrapper [data-clarity-keyboard] :focus`. The menus, outside `#cocoaas_chat_wrapper`, show the same
+outline on `button:focus-visible`: set `outline-color` on
+`body .clarity-menu-dropdown.clarity-menu-dropdown button:focus-visible`. The customer-service form fields show a
+2px `#2ea0ca` outline whenever they have the focus, after a click or a tap too: set `outline-color` on
+`#cocoaas_chat_wrapper .clarity-agent-form-input:focus`.
 
 ---
 

@@ -79,4 +79,4 @@ AI Mode reads the same `window.CLARITY_CONFIG` as the chat widget, but only some
 
 ---
 
-[← Chapter 9 — UX readiness checklist](09-ux-readiness-checklist.md) · [Back to Getting Started →](README.md)
+[← Chapter 9 — UX readiness checklist](09-ux-readiness-checklist.md) · [Chapter 11 — Customer service hand-over to Salesforce →](11-customer-service-salesforce.md)
